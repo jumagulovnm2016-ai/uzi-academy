@@ -1,7 +1,7 @@
 // Тесты по УЗ-диагностике — офлайн-режим. Файл sw.js собирается из sw.template.js командой: python3 build-sw.py
 // Страницы: сначала сеть (обновления приходят сразу), без сети — из кэша.
 // Результаты в Telegram: без сети ставятся в очередь и отправляются при появлении связи.
-const VERSION = '20261120-123705';
+const VERSION = '20261201-093712';
 const CACHE = 'academy-' + VERSION;
 const FONTS = 'academy-fonts';
 const PRECACHE = [
@@ -49,6 +49,7 @@ const PRECACHE = [
  "./screening-2-trimester.html",
  "./spleen.html",
  "./teacher.html",
+ "./thyroid-lymph.html",
  "./ureter-bladder.html",
  "./ureter-quiz.html",
  "./uro-guess.html",
@@ -107,6 +108,7 @@ const PRECACHE = [
  "./data/tests/screening-2-guess.json",
  "./data/tests/screening-2-trimester.json",
  "./data/tests/spleen.json",
+ "./data/tests/thyroid-lymph.json",
  "./data/tests/ureter-bladder.json",
  "./data/tests/ureter-quiz.json",
  "./data/tests/uro-guess.json",
