@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Об авторе и материалах — Академия УЗИ</title>
+<style>
+:root{--bg:#f3f6f7;--paper:#fff;--ink:#18232f;--muted:#5b6b78;--line:#d5e0e3;--navy:#1f3864;--teal:#007a7a;--soft:#e2f1f1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1519;--paper:#172027;--ink:#e5edf0;--muted:#9db0ba;--line:#2b3a43;--navy:#9cb6e6;--teal:#4cc3c3;--soft:#16302f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans","Segoe UI",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:18px}
+.eyebrow{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(26px,5vw,36px)/1.15 Georgia,"Times New Roman",serif;color:var(--navy);margin:6px 0 0}
+h2{font:700 18px/1.3 Georgia,serif;color:var(--navy);margin:0 0 8px}
+p{margin:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:16px}
+.card ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.note{background:var(--paper);border-left:4px solid var(--teal);border-radius:8px;padding:12px 14px}
+a{color:var(--teal)}
+footer{font-size:13px;color:var(--muted)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<header><span class="eyebrow">Академия УЗИ</span><h1>Об авторе и материалах</h1></header>
+<p><a href="./">← К тестам</a></p>
+
+<section class="card"><h2>Автор</h2>
+<p><b>Жумагулов Нургалы Маматкалыкович</b> — врач ультразвуковой диагностики, АДЦ «Сономедплюс» (Ош). Преподаватель кафедры хирургических специальностей Южного филиала КГМИ переподготовки и повышения квалификации им. С.Б. Даниярова; ведёт курсы первичной специализации по ультразвуковой диагностике.</p>
+</section>
+
+<section class="card"><h2>Как составлены материалы</h2>
+<ul>
+<li>Тесты, квизы, ситуационные задачи и руководства составлены автором курса по его лекциям, международным рекомендациям (ISUOG, SMFM, BI-RADS, TI-RADS, O-RADS и др.) и учебной литературе.</li>
+<li id="st-q">У большинства вопросов источник указан прямо в разборе ответа.</li>
+<li id="st-img">У эхограмм указан источник: статья, атлас или лекция.</li>
+<li>Руководство BMUS/BSGE по эндометриозу — неофициальный учебный перевод; при расхождениях верен оригинал.</li>
+<li>Нашли ошибку или спорный ответ — напишите автору в Instagram <a href="https://www.instagram.com/akademiya.uzi/" target="_blank" rel="noopener">@akademiya.uzi</a>.</li>
+</ul>
+</section>
+
+<section class="card"><h2>Внешнее рецензирование</h2>
+<p>Внешнее рецензирование материалов независимыми специалистами пока не проводилось. Когда оно состоится, здесь будут указаны рецензенты и дата.</p>
+</section>
+
+<div class="note"><b>Назначение.</b> Учебный ресурс для врачей ультразвуковой диагностики. Не является медицинским изделием, не предназначен для постановки диагноза и принятия клинических решений.</div>
+<footer>Жумагулов Н.М. · АДЦ «Сономедплюс», г. Ош</footer>
+</div>
+<script>
+/* Счётчики считаются по банку вопросов, поэтому не устаревают при добавлении тестов. */
+(function () {
+  function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
+  fetch("data/catalog.json").then(function (r) { return r.json(); }).then(function (cat) {
+    var ids = []; cat.forEach(function (s) { s.tests.forEach(function (t) { ids.push(t.id); }); });
+    return Promise.all(ids.map(function (id) { return fetch("data/tests/" + id + ".json").then(function (r) { return r.json(); }); }));
+  }).then(function (tests) {
+    var q = 0, src = 0, img = 0, none = [];
+    tests.forEach(function (t) {
+      var has = 0;
+      t.questions.forEach(function (x) { q++; if (x.s) { src++; has++; } if (x.img) img++; });
+      if (!has && !/Ответы|сверен|Эхограмм/.test(t.footer || "")) none.push("«" + t.title + "»");
+    });
+    document.getElementById("st-q").textContent = "Вопросов в тестах и квизах: " + q + ". У " + src + " из них источник указан прямо в разборе ответа, у остальных — в конце теста названо руководство или лекция, по которым составлены ответы" +
+      (none.length ? ". Источник пока не указан у " + plural(none.length, "теста", "тестов", "тестов") + " " + none.join(", ") + "." : ".");
+    document.getElementById("st-img").textContent = "Вопросов по эхограммам: " + img + ". У каждой эхограммы указан источник: статья, атлас или лекция.";
+  }).catch(function () {});
+})();
+</script>
+<script src="offline.js"></script>
+</body>
+</html>
