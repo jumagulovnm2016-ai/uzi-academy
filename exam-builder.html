@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans","Segoe UI",Arial,sans-serif}
-.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:18px}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .eyebrow{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
 h1{font:700 clamp(26px,5vw,36px)/1.15 Georgia,"Times New Roman",serif;color:var(--navy);margin:6px 0 0}
 h2{font:700 18px/1.3 Georgia,serif;color:var(--navy);margin:0}
@@ -20,7 +20,12 @@ a.back{font-size:14px;color:var(--teal);font-weight:700;text-decoration:none}
 label.f{display:grid;gap:4px;font-weight:700;color:var(--navy)}
 input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.row>*,label.f,.card>*,.sec>*,.sech b,.t>span{min-width:0}
+.sech b,.t>span{overflow-wrap:anywhere}
+.sech button{flex:none;white-space:nowrap}
+select{min-width:0;max-width:100%;text-overflow:ellipsis}
+@media (max-width:520px){.row .wide{grid-column:1/-1}}
 .sec{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .sec:first-of-type{border-top:0;padding-top:0}
 .sech{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -53,7 +58,7 @@ ul.h{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:4px}
     <div class="row">
       <label class="f">Вопросов<input type="number" id="q" min="5" max="200" value="30"></label>
       <label class="f">Минут<input type="number" id="min" min="1" max="300" value="30"></label>
-      <label class="f">Режим<select id="mode"><option value="exam">Экзамен — ответы после завершения</option><option value="study">Учебный — разбор сразу</option></select></label>
+      <label class="f wide">Режим<select id="mode"><option value="exam">Экзамен — ответы после завершения</option><option value="study">Учебный — разбор сразу</option></select></label>
     </div>
   </section>
 
