@@ -1,7 +1,7 @@
 // Тесты по УЗ-диагностике — офлайн-режим. Файл sw.js собирается из sw.template.js командой: python3 build-sw.py
 // Страницы: сначала сеть (обновления приходят сразу), без сети — из кэша.
 // Результаты в Telegram: без сети ставятся в очередь и отправляются при появлении связи.
-const VERSION = '20261209-151843';
+const VERSION = '20261215-121253';
 const CACHE = 'academy-' + VERSION;
 const FONTS = 'academy-fonts';
 const PRECACHE = [
@@ -108,6 +108,7 @@ const PRECACHE = [
  "./data/tests/screening-2-final.json",
  "./data/tests/screening-2-guess.json",
  "./data/tests/screening-2-trimester.json",
+ "./data/tests/scrotum.json",
  "./data/tests/spleen.json",
  "./data/tests/thyroid-lymph.json",
  "./data/tests/ureter-bladder.json",
@@ -344,6 +345,15 @@ const IMG = {
   "./img/screening-2-trimester/q_head_tt.jpg",
   "./img/screening-2-trimester/q_lips.jpg",
   "./img/screening-2-trimester/q_spine.jpg"
+ ],
+ "scrotum": [
+  "./img/scrotum/append.jpg",
+  "./img/scrotum/cyst.jpg",
+  "./img/scrotum/epi.jpg",
+  "./img/scrotum/epid.jpg",
+  "./img/scrotum/frac.jpg",
+  "./img/scrotum/ml.jpg",
+  "./img/scrotum/vari.jpg"
  ],
  "uro-guess": [
   "./img/uro-guess/b01.jpg",
