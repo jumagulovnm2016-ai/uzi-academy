@@ -90,6 +90,23 @@ async function handleSend(req) {
   }
 }
 
+// ---------- напоминания (push): supabase/functions/push ----------
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Академия УЗИ', {
+    body: d.body || '', icon: './icons/icon-192.png', lang: 'ru', tag: d.tag || 'academy', renotify: true,
+    data: { url: d.url || './', id: d.id }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {}, u = new URL(d.url || './', self.registration.scope);
+  if (!u.href.startsWith(self.registration.scope)) return;
+  if (d.id) u.searchParams.set('push', d.id);
+  // всегда новое окно: в открытом может идти незаконченный тест
+  e.waitUntil(self.clients.openWindow(u.href));
+});
+
 // ---------- картинки страницы: фоновая докачка ----------
 async function warmImages(pageUrl) {
   const u = new URL(pageUrl);

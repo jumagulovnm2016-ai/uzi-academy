@@ -30,6 +30,8 @@ footer{font-size:13px;color:var(--muted)}
 .install{background:var(--paper);border:1.5px solid var(--teal);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
 .install b{color:var(--navy)}
 .install .btn{font:inherit;font-weight:700;border-radius:8px;padding:10px 16px;cursor:pointer;border:0;background:var(--navy);color:var(--paper);justify-self:start}
+#push .btn:not(.primary){background:none;color:var(--navy);border:1.5px solid var(--navy)}
+#push .err{color:#b3261e;font-weight:700}
 .install ol{margin:0;padding-left:20px;color:var(--ink)}
 [hidden]{display:none!important}
 /* без входа тесты на главной скрыты (сами страницы тестов тоже закрыты входом) */
@@ -61,6 +63,7 @@ addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); windo
 </section>
 <p class="note" id="gatenote"><b>Тесты и руководства доступны после входа.</b> Войдите по логину и коду от преподавателя или зарегистрируйтесь по почте — после подтверждения преподавателем откроются тесты, руководства, повторение и ваш план.</p>
 <a class="t" id="acc" href="account.html"><b id="acc-t">Личный кабинет</b><small id="acc-s">вход и регистрация — история результатов на любом устройстве</small><span id="acc-n">войти</span></a>
+<section class="install" id="push" data-view="card" hidden></section>
 <a class="t" href="plan.html"><b>Мой план</b><small>слабые темы, что пройти дальше, что пора проверить повторно</small><span>план</span></a>
 <a class="t" id="srs" href="quiz.html?srs=1" hidden><b>Повторение по расписанию</b><small id="srs-sub"></small><span id="srs-n"></span></a>
 <p class="note">Откройте нужный тест в браузере (Chrome, Safari). Введите ФИО полностью — после завершения результат автоматически уходит преподавателю.</p>
@@ -218,6 +221,7 @@ addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); windo
   A.ready.then(show); A.onChange(show);
 })();
 </script>
+<script src="engine/push.js"></script>
 <script src="offline.js"></script>
 </body>
 </html>

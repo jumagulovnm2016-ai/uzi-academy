@@ -72,6 +72,7 @@ dialog .card{border:0}
       <button type="button" data-tab="add" aria-selected="false">Добавить</button>
       <button type="button" data-tab="req" aria-selected="false">Заявки<span class="badge" id="req-n" hidden></span></button>
       <button type="button" data-tab="groups" aria-selected="false">Группы</button>
+      <button type="button" data-tab="push" aria-selected="false">Уведомления</button>
     </div>
     <div class="row"><label for="gsel" class="muted small">Группа:</label><select id="gsel"></select><button class="btn sm" id="reload" type="button">Обновить</button><span class="muted small" id="upd"></span></div>
 
@@ -129,6 +130,23 @@ dialog .card{border:0}
       <p class="muted">Курсанты, которые зарегистрировались сами по почте. Проверьте ФИО и почту, выберите группу и подтвердите. Незнакомых — отклоните.</p>
       <div class="scroll"><table><thead><tr><th>ФИО</th><th>Почта</th><th>Дата</th><th>Группа</th><th></th></tr></thead><tbody id="t-req"></tbody></table></div>
       <p class="muted" id="req-empty">Новых заявок нет.</p>
+    </section>
+
+    <!-- ===== Уведомления (скрипт 09-push.sql) ===== -->
+    <section class="card" data-pane="push" hidden>
+      <h2>Уведомления</h2>
+      <p class="err" id="ps-warn" hidden></p>
+      <p id="ps-who"></p>
+      <details><summary class="muted">Кто не включил</summary><p class="small" id="ps-off"></p></details>
+      <h3>Написать курсантам</h3>
+      <p class="muted small">Получат курсанты выбранной вверху группы, у которых включены напоминания и открыт доступ.</p>
+      <input type="text" id="ps-title" maxlength="60" placeholder="Заголовок, например: Новый тест" aria-label="Заголовок">
+      <textarea id="ps-body" maxlength="180" placeholder="Текст, до 180 знаков" aria-label="Текст" style="min-height:70px"></textarea>
+      <div class="row"><label class="muted small" for="ps-url">Откроется:</label><select id="ps-url"></select><button class="btn primary" id="ps-go" type="button">Отправить</button></div>
+      <span id="ps-msg" role="status"></span>
+      <h3>За 30 дней</h3>
+      <div class="scroll"><table><thead><tr><th>Вид</th><th class="n">Отправлено</th><th class="n">Нажали</th><th class="n">Зашли за сутки</th></tr></thead><tbody id="ps-stat"></tbody></table></div>
+      <p class="muted small">«Зашли за сутки» — были на сайте в течение суток после уведомления, даже если открыли его сами.</p>
     </section>
 
     <!-- ===== Группы ===== -->
@@ -499,6 +517,42 @@ $("g-add").onclick = async () => {
   if (error) return msg("g-msg", A.ru(error), true);
   $("g-name").value = ""; msg("g-msg", "Группа создана."); group = data.id; await load();
 };
+// ---------- уведомления (скрипт 09-push.sql, функция push) ----------
+let P = null;
+const KIND = { srs: "Пора повторить", gap: "Перерыв в занятиях", access: "Конец доступа", teacher: "От преподавателя" };
+const pushTargets = () => students().filter(p => p.status === "active" && inGroup(p) && !(p.access_until && Date.parse(p.access_until) <= Date.now()));
+async function loadPush() {
+  const { data, error } = await sb.rpc("teacher_push_stats");
+  P = error ? null : data; $("ps-go").disabled = !P;
+  $("ps-warn").hidden = !!P;
+  if (!P) { $("ps-warn").textContent = /function|schema cache|not find/i.test(error.message) ? "Уведомления не включены: запустите в Supabase скрипт 09-push.sql." : A.ru(error); return; }
+  if (!P.last_tick || Date.now() - Date.parse(P.last_tick) > 2 * 36e5) { $("ps-warn").hidden = false;
+    $("ps-warn").textContent = (P.last_tick ? "Расписание не срабатывало с " + dtt(P.last_tick) : "Расписание ещё ни разу не сработало") + ". Оно запускается в начале каждого часа. Если прошло больше часа, проверьте, что у функции push в Supabase выключено «Verify JWT»."; }
+  renderPush();
+}
+function renderPush() {
+  if (!P) return;
+  const on = new Set(P.users), list = pushTargets(), off = list.filter(p => !on.has(p.id));
+  $("ps-who").innerHTML = `Напоминания включили: <b>${list.length - off.length} из ${list.length}</b>`;
+  $("ps-off").textContent = off.map(p => p.full_name).join(", ") || "Включили все.";
+  $("ps-stat").innerHTML = P.kinds.map(k => `<tr><td>${KIND[k.kind] || esc(k.kind)}</td><td class="n">${k.sent}</td><td class="n">${k.opened}</td><td class="n">${k.came}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Пока ничего не отправлялось.</td></tr>`;
+}
+$("ps-url").innerHTML = [["./", "Главная"], ["plan.html", "Мой план"], ["quiz.html?srs=1", "Повторение"], ["guides.html", "Руководства"]].map(([u, t]) => `<option value="${u}">${t}</option>`).join("");
+fetch("data/catalog.json").then(r => r.json()).then(c => { $("ps-url").innerHTML += c.map(s => `<optgroup label="${esc(s.section)}">${s.tests.map(t => `<option value="${t.format === "guess" ? "guess" : "quiz"}.html?t=${esc(t.id)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join(""); }).catch(() => {});
+document.querySelector('[data-tab="push"]').addEventListener("click", () => loadPush().catch(e => msg("ps-msg", A.ru(e), true)));
+$("ps-go").onclick = async () => {
+  const title = $("ps-title").value.trim(), body = $("ps-body").value.trim();
+  if (!title || !body) return msg("ps-msg", "Нужны заголовок и текст.", true);
+  const on = new Set(P.users), ids = pushTargets().filter(p => on.has(p.id)).map(p => p.id);
+  if (!ids.length) return msg("ps-msg", "В этой группе никто ещё не включил напоминания.", true);
+  if (!confirm(`Отправить уведомление? Получателей: ${ids.length}.\n\n${title}\n${body}`)) return;
+  $("ps-go").disabled = true;
+  try {
+    const { data, error } = await sb.functions.invoke("push", { body: { action: "broadcast", title, body, url: $("ps-url").value, user_ids: ids } });
+    if (error) { let m = ""; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m || "Функция push недоступна. Проверьте, что она установлена в Supabase."); }
+    msg("ps-msg", `Отправлено: ${data.sent} из ${data.total}.`); $("ps-title").value = $("ps-body").value = ""; await loadPush();
+  } catch (e) { msg("ps-msg", e.message, true); } finally { $("ps-go").disabled = false; }
+};
 function msg(id, t, bad) { const el = $(id); el.textContent = t; el.className = bad ? "err" : "ok"; }
 
 // ---------- окно и вкладки ----------
@@ -509,7 +563,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
   document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
 });
-$("gsel").onchange = () => { group = $("gsel").value; renderAll(true); };
+$("gsel").onchange = () => { group = $("gsel").value; renderAll(true); renderPush(); };
 $("q").oninput = renderStudents;
 document.querySelectorAll("th.sort").forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "full_name" ? 1 : -1); sortKey = k; renderStudents(); });
 $("reload").onclick = () => load().catch(e => $("upd").textContent = A.ru(e));
