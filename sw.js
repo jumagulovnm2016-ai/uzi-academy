@@ -1,7 +1,7 @@
 // Тесты по УЗ-диагностике — офлайн-режим. Файл sw.js собирается из sw.template.js командой: python3 build-sw.py
 // Страницы: сначала сеть (обновления приходят сразу), без сети — из кэша.
 // Результаты в Telegram: без сети ставятся в очередь и отправляются при появлении связи.
-const VERSION = '20261215-122452';
+const VERSION = '20261218-102758';
 const CACHE = 'academy-' + VERSION;
 const FONTS = 'academy-fonts';
 const PRECACHE = [
@@ -104,6 +104,7 @@ const PRECACHE = [
  "./data/tests/pancreas.json",
  "./data/tests/physics-20.json",
  "./data/tests/physics-30.json",
+ "./data/tests/prostate.json",
  "./data/tests/screening-11-14-quiz.json",
  "./data/tests/screening-2-final.json",
  "./data/tests/screening-2-guess.json",
@@ -305,6 +306,15 @@ const IMG = {
   "./img/kidney-ums/q13.jpg",
   "./img/kidney-ums/q36.jpg",
   "./img/kidney-ums/q58.jpg"
+ ],
+ "prostate": [
+  "./img/prostate/abs.jpg",
+  "./img/prostate/caps.jpg",
+  "./img/prostate/cyst.jpg",
+  "./img/prostate/gran.jpg",
+  "./img/prostate/noflow.jpg",
+  "./img/prostate/spic.jpg",
+  "./img/prostate/sv.jpg"
  ],
  "screening-2-guess": [
   "./img/screening-2-guess/g01.jpg",
