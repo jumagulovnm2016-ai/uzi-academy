@@ -1,7 +1,7 @@
 // Тесты по УЗ-диагностике — офлайн-режим. Файл sw.js собирается из sw.template.js командой: python3 build-sw.py
 // Страницы: сначала сеть (обновления приходят сразу), без сети — из кэша.
 // Результаты в Telegram: без сети ставятся в очередь и отправляются при появлении связи.
-const VERSION = '20261215-122452';
+const VERSION = '20261218-101849';
 const CACHE = 'academy-' + VERSION;
 const FONTS = 'academy-fonts';
 const PRECACHE = [
@@ -71,6 +71,7 @@ const PRECACHE = [
  "./engine/guess.css",
  "./engine/guess.js",
  "./engine/plan.js",
+ "./engine/push.js",
  "./engine/quiz.css",
  "./engine/quiz.js",
  "./engine/srs.js",
@@ -452,6 +453,23 @@ async function handleSend(req) {
       : new Response(GIF, { status: 200, headers: { 'Content-Type': 'image/gif' } });
   }
 }
+
+// ---------- напоминания (push): supabase/functions/push ----------
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Академия УЗИ', {
+    body: d.body || '', icon: './icons/icon-192.png', lang: 'ru', tag: d.tag || 'academy', renotify: true,
+    data: { url: d.url || './', id: d.id }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {}, u = new URL(d.url || './', self.registration.scope);
+  if (!u.href.startsWith(self.registration.scope)) return;
+  if (d.id) u.searchParams.set('push', d.id);
+  // всегда новое окно: в открытом может идти незаконченный тест
+  e.waitUntil(self.clients.openWindow(u.href));
+});
 
 // ---------- картинки страницы: фоновая докачка ----------
 async function warmImages(pageUrl) {

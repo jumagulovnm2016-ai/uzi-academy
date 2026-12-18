@@ -72,6 +72,7 @@ async function loadProfile() {
       const { error: ue } = await sb.auth.getUser();
       if (ue && (ue.status === 400 || ue.status === 401 || ue.status === 403 || /session|not found|missing|JWT/i.test(ue.message || ""))) {
         try { await sb.auth.signOut({ scope: "local" }); } catch (x) {}
+        pushOff(false);
         LS.set("acad-kicked", Date.now());                       // объяснить причину выхода на этом устройстве
         [K.profile, K.srs, K.owner, K.synced, K.dirty, "acad-mistakes"].forEach(LS.del);
         api.profile = null; return null;
@@ -136,7 +137,16 @@ api.signUp = async (fullName, email, password) => {
   await afterLogin(); return api.profile;
 };
 
+// Напоминания (скрипт 09): адрес доставки этого устройства
+async function pushSub() { try { const r = await navigator.serviceWorker.getRegistration(); return r ? await r.pushManager.getSubscription() : null; } catch (e) { return null; } }
+async function pushOff(tell) {
+  const s = await pushSub(); if (!s) return;
+  if (tell) { try { await sb.rpc("push_unsubscribe", { p_endpoint: s.endpoint }); } catch (e) {} }
+  try { await s.unsubscribe(); } catch (e) {}
+}
+
 api.signOut = async () => {
+  await pushOff(true);                                            // на общем телефоне чужие напоминания не нужны
   try { await sb.auth.signOut(); } catch (e) {}
   // на общем телефоне личные данные не должны оставаться
   [K.profile, K.srs, K.owner, K.synced, K.dirty, "acad-mistakes"].forEach(LS.del);
@@ -307,6 +317,8 @@ function track(page, title) {
 function trackPage() {
   const file = location.pathname.split("/").pop() || "index.html", t = new URLSearchParams(location.search).get("t");
   const page = (file + (t ? "?t=" + t : "")).slice(0, 120);
+  const push = new URLSearchParams(location.search).get("push");    // открыто нажатием на уведомление
+  if (/^\d{1,15}$/.test(push || "")) sb.rpc("push_opened", { p_id: +push }).then(() => {}, () => {});
   setTimeout(() => track(page, document.title), 2500);     // заголовок теста подставляется после загрузки
 }
 
@@ -315,7 +327,8 @@ async function afterLogin() {
   await loadProfile();
   track("вход", "Вход по логину/коду или почте");
   // один аккаунт курсанта — одно устройство: прежние сеансы завершаются (скрипт 07)
-  if (api.profile && api.profile.role !== "teacher") { try { await sb.rpc("keep_only_this_session"); } catch (e) {} }
+  if (api.profile && api.profile.role !== "teacher") { try { await sb.rpc("keep_only_this_session"); } catch (e) {}
+    pushSub().then(s => sb.rpc("push_only_this", { p_endpoint: s ? s.endpoint : null })).then(() => {}, () => {}); }
   emit();
   // повторение подтягивается в фоне — вход не ждёт загрузки сотен карточек
   if (active()) { flush(); api.syncSrs().then(emit); }

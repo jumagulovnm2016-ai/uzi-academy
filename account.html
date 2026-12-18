@@ -131,6 +131,8 @@ td.n{text-align:right;font-family:ui-monospace,Consolas,monospace;white-space:no
     <div class="actions"><button class="btn" id="out-btn" type="button">Выйти</button><span class="muted" id="sync"></span></div>
   </section>
 
+  <section class="card" id="push" data-view="settings" hidden></section>
+
   <section class="card" id="sum" hidden>
     <h2>Мои результаты</h2>
     <div class="stats">
@@ -249,6 +251,7 @@ A.onChange(p => { if (!goNext(p)) render(p); });
 A.ready.then(p => { if (!goNext(p)) render(p); });
 })();
 </script>
+<script src="engine/push.js"></script>
 <script src="offline.js"></script>
 </body>
 </html>
