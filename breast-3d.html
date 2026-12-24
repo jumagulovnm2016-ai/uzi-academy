@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru" class="acad-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-модель молочной железы</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2324);--ink:light-dark(#10292a,#e8f3f1);--mut:light-dark(#4b6566,#a3bdbb);--line:light-dark(#cfdcdb,#28494a);--stage:light-dark(#0f5f61,#083b3d);--on:light-dark(#0f5f61,#7fd3cc);--onink:light-dark(#fff,#06201f);--hot:light-dark(#c8331f,#ff8d78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h2{font-size:21px;line-height:1.2;margin:0 0 10px}p{margin:0 0 10px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--on)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+html.acad-locked body > *:not([role=dialog]){visibility:hidden}
+:root{--paper:var(--bg);--muted:var(--mut);--navy:var(--on);--teal:var(--on)}
+.home{display:inline-block;padding:10px 0;margin:-10px 0 6px;color:var(--mut)}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#stage{position:relative;background:var(--stage);color:#fff;height:min(68vh,640px);min-height:400px;overflow:hidden}
+#stage canvas{display:block;touch-action:none}
+#stage header{position:absolute;left:16px;top:14px;right:16px;pointer-events:none;z-index:2}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0 0 4px}
+#stage header p{font-size:14px;margin:0;opacity:.9}
+#labs span{position:absolute;left:0;top:0;font-size:13px;line-height:1.2;background:#062f30e0;padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center}
+.row{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line)}.row button{flex:none}
+aside,.low{padding:20px 16px}
+.lab{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.lab b{font-weight:500;font-variant-numeric:tabular-nums}
+#us{display:block;width:100%;cursor:crosshair;border-radius:8px;background:#000}
+.note{font-size:14px;color:var(--mut)}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#info{border-top:1px solid var(--line);padding-top:16px;margin-top:14px;min-height:150px}
+#info i{color:var(--mut)}
+.low{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));max-width:1240px;margin:auto}
+#lay button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;border-width:0 0 1px;border-radius:0;padding:8px 2px;text-align:left}
+#lay em{font-style:normal;font-size:14px;color:var(--mut)}#lay s{width:16px;height:16px;border-radius:50%;flex:none}#lay span{flex:1}
+#qres{font-weight:500;min-height:1.5em}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 430px}#left{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column}#stage{flex:1;height:auto;min-height:0}.row{flex-wrap:wrap}aside{border-left:1px solid var(--line)}}
+</style>
+<main><div id="left"><div id="stage"><header><h1>3D-модель молочной железы</h1><p>Правая железа. Вращайте модель, нажимайте на структуры, перетаскивайте датчик.</p></header><div id="wait">Строим модель…</div><div id="labs"></div></div>
+<div class="row" id="views" aria-label="Виды"></div></div>
+<aside><a class="home" href="./">← К тестам</a>
+<h2>Датчик и УЗ-срез</h2>
+<canvas id="us" aria-label="Схема УЗ-среза с подписями"></canvas>
+<p class="note" style="margin-top:6px">Синтетическая схема, рассчитанная по модели, а не снимок пациентки. Учтена лёгкая компрессия датчиком. Нажмите на срез, чтобы узнать структуру.</p>
+<label class="lab" for="clk">Условный циферблат <b id="clkv"></b></label><input type="range" id="clk" min="0.5" max="12" step="0.5" value="10">
+<label class="lab" for="dst">Расстояние от соска <b id="dstv"></b></label><input type="range" id="dst" min="0" max="10" step="0.5" value="4">
+<div class="wrap" id="ori"><button data-o="0" aria-pressed="true">Радиально</button><button data-o="1" aria-pressed="false">Антирадиально</button></div>
+<div id="info" aria-live="polite"></div>
+</aside></main>
+<section class="low">
+<div><h2>Слои</h2><p class="note">Нажатие переключает: видно, прозрачно, скрыто.</p><div id="lay"></div></div>
+<div><h2>Сагиттальный срез</h2><label class="lab" for="cut">Положение плоскости <b id="cutv"></b></label><input type="range" id="cut" min="-9" max="8.5" step="0.25" value="8.5"><p class="note">Крайнее правое положение: срез выключен. Медиальная часть модели убирается.</p>
+<h2 style="margin-top:26px">Учебный очаг</h2><div class="wrap" id="path"></div><p id="ptxt"></p></div>
+<div><h2>Проверьте себя</h2><p>Найдите названную структуру на УЗ-схеме. Подписи на время задания скрываются.</p><p id="qq" style="font-size:20px;font-weight:700"></p><p id="qres" aria-live="polite"></p><div class="wrap"><button id="qgo">Начать</button><button id="qend" hidden>Закончить</button></div>
+<h2 style="margin-top:26px">Границы модели</h2><p class="note">Форма и размеры обобщены. Доли, связки и сосуды показаны схематично, индивидуальная анатомия сильно варьирует. При УЗИ лёжа на спине железа уплощается, здесь она объёмнее. Модель не предназначена для диагностики.</p></div>
+</section>
+<!-- acad-gate -->
+<script src="engine/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="engine/account.js"></script>
+<script>
+// Академия УЗИ: страница доступна только вошедшему подтверждённому курсанту
+(function () { var A = window.AcadAccount;
+  if (!A || !A.gate) { document.body.style.visibility = "hidden"; return; }
+  A.gate().then(function (ok) { if (ok) document.documentElement.classList.remove("acad-locked"); }); })();
+</script>
+<script src="engine/vendor/three-0.160.0.min.js"></script>
+<script src="engine/vendor/three-orbitcontrols-0.147.0.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{hypot,exp,min,max,sin,cos,PI,abs,floor,atan2}=Math;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* ---------- справочник ---------- */
+const T={
+skin:['Кожа','cutis','Толщина обычно до 2 мм, в области ареолы и нижней складки больше.','Гиперэхогенная двухконтурная полоса сразу под датчиком. Оценивайте толщину и сравнивайте с другой стороной.','#e3a78c'],
+nip:['Сосок и ареола','papilla et areola mammae','На соске открываются млечные протоки. Бугорки ареолы: железы Монтгомери.','Сосок часто даёт тень. Обходите его наклоном датчика и компрессией с краю.','#a85a4c'],
+fat:['Подкожный жир','tela subcutanea','Дольки жира между связками Купера. Толщина слоя сильно варьирует.','Гипоэхогенные дольки с тонкими перегородками. Долька в поперечном срезе может имитировать узел: поверните датчик.','#efc04f'],
+sf:['Поверхностная фасция','fascia superficialis','Тонкий листок в подкожной клетчатке.','Тонкая прерывистая яркая линия в поверхностной трети жира.','#fff0c8'],
+mf:['Передняя маммарная фасция','lamina anterior','Покрывает железу спереди, от неё к коже идут связки Купера.','Яркая волнистая линия между жиром и железой, огибает жировые дольки. Это частая «белая прослойка» нормы.','#fff6e6'],
+coop:['Связки Купера','ligamenta suspensoria mammaria','Соединительнотканные перегородки от железы к коже, поддерживают железу.','Тонкие косые или дугообразные гиперэхогенные линии. Боковая тень от них исчезает при смене угла и компрессии.','#f7eede'],
+gland:['Фиброгландулярная ткань','corpus mammae','По классическому описанию 15–20 долей. Объёмнее всего верхненаружный квадрант, оттуда идёт аксиллярный отросток.','Обычно эхогеннее жира. Соотношение железы и жира меняется с возрастом, при беременности и лактации.','#e79a8e'],
+duct:['Млечные протоки','ductus lactiferi','Сходятся радиально к соску. Млечные синусы описаны классически, но УЗ-исследования их постоянство оспаривают.','Анэхогенные трубочки с тонкими яркими стенками. Прослеживайте радиально до соска, ищите внутрипротоковые структуры.','#5fb7d6'],
+lob:['Дольки железы','lobuli glandulae mammariae','Скопления ацинусов на концах протоков. Терминальная протоково-дольковая единица: место возникновения большинства раков.','Отдельные нормальные дольки обычно не различимы, они формируют эхотекстуру железы.','#f3b6a6'],
+rfat:['Ретромаммарный жир','spatium retromammarium','Рыхлая клетчатка между железой и грудной фасцией, обеспечивает подвижность железы.','Тонкий гипоэхогенный слой. Его сохранность важна при оценке глубоких очагов.','#f4d98a'],
+pf:['Фасция большой грудной мышцы','fascia pectoralis','Отделяет ретромаммарную клетчатку от мышцы.','Яркая ровная линия, параллельная мышце. Глубина среза должна доходить до неё.','#f3e6dc'],
+pec:['Большая грудная мышца','m. pectoralis major','Идёт от грудины, ключицы и рёбер к плечевой кости.','Гипоэхогенный слой с параллельными яркими волокнами.','#b8413a'],
+pmin:['Малая грудная мышца','m. pectoralis minor','От III–V рёбер к клювовидному отростку. Ориентир уровней подмышечных узлов.','Второй мышечный слой под большой грудной в верхненаружной зоне.','#96302f'],
+ic:['Межрёберные и зубчатая мышцы','mm. intercostales, m. serratus anterior','Заполняют промежутки между рёбрами. Латерально лежит передняя зубчатая мышца.','Гипоэхогенная исчерченная ткань между рёбрами, глубже большой грудной.','#7d2b2b'],
+rib:['Рёбра','costae','Медиально переходят в рёберные хрящи.','Кость: яркая дуга с тенью. Хрящ: овальный гипоэхогенный участок без полной тени, его не следует принимать за узел.','#efe5cd'],
+pl:['Плевра','pleura','Граница лёгкого и грудной стенки.','Яркая линия глубже рёбер, скользит при дыхании. Критичный ориентир при пункции.','#e8d5dc'],
+lung:['Лёгкое','pulmo','Воздушная ткань под плеврой.','Не визуализируется, видны реверберации.','#c99aa4'],
+ves:['Сосуды','a. thoracica interna, a. thoracica lateralis','Медиально питают прободающие ветви внутренней грудной артерии, латерально ветви латеральной грудной.','Анэхогенные трубки. ЦДК отличает сосуд от протока.','#c62f2a'],
+node:['Лимфоузлы','nodi lymphoidei axillares et parasternales','Уровень I латеральнее малой грудной мышцы, II позади неё, III медиальнее. Парастернальные лежат вдоль внутренней грудной артерии.','Норма: овальная форма, тонкая ровная кора, гиперэхогенные ворота. Локальное утолщение коры более 3 мм подозрительно.','#7fae5a'],
+les:['Учебный очаг','','Выберите тип очага ниже.','Оцените форму, ориентацию, контур, эхоструктуру и дорсальный эффект.','#5a4a86']};
+const P={none:['Норма','Очага нет. Изучите нормальные слои.'],
+cyst:['Простая киста','Анэхогенная, овальная, тонкая чёткая стенка, дорсальное усиление, кровотока внутри нет. Типично для BI-RADS 2.'],
+fa:['Фиброаденома','Овальный гипоэхогенный узел с ровным чётким контуром, ориентирован параллельно коже. Впервые выявленный типичный узел обычно BI-RADS 3. Окончательно подтверждает гистология.'],
+ca:['Подозрительный узел','Неправильная форма, неровный спикулообразный контур, вертикальная ориентация, эхогенный ободок, тень. BI-RADS 4–5, показана биопсия.'],
+fl:['Жировая долька','Имитатор узла: изоэхогенна подкожному жиру. При повороте датчика вытягивается и соединяется с жиром, при компрессии сжимается.']};
+/* ---------- поверхности, см; +x медиально, +y вверх, +z вперёд ---------- */
+const br=(x,y)=>hypot(x/6.6,y/(y>0?7.4:6));
+const pec=(x,y)=>-.018*(x-4)**2-.004*y*y;
+const skin=(x,y)=>{const r=br(x,y);return pec(x,y)+1.2+(r<1?3.4*(1-r*r)**1.3:0)+.6*exp(-((x+5.6)**2+(y-5)**2)/5)};
+const nipB=(x,y)=>{const h=hypot(x,y);return .8*(1-ss(.42,.66,h))+.09*(1-ss(1.7,1.95,h))+(h>.9&&h<1.8?.05*max(0,sin(atan2(y,x)*11)*sin(h*9)):0)};
+const C=2.1,sd=(i,j)=>{let a=sin(i*127.1+j*311.7)*43758.5,b=sin(i*269.5+j*183.3)*43758.5;a-=floor(a);b-=floor(b);return[(i+.5+(a-.5)*.6)*C,(j+.5+(b-.5)*.6)*C]};
+const seeds={};for(let i=-9;i<9;i++)for(let j=-9;j<9;j++)seeds[i+','+j]=sd(i,j);
+const wall=(x,y)=>{const i=floor(x/C),j=floor(y/C);let a=1e9,b=1e9,A,B;for(let k=-1;k<2;k++)for(let l=-1;l<2;l++){const s=seeds[(i+k)+','+(j+l)];if(!s)continue;const d=(s[0]-x)**2+(s[1]-y)**2;if(d<a){b=a;B=A;a=d;A=s}else if(d<b){b=d;B=s}}return B?(b-a)/(2*hypot(A[0]-B[0],A[1]-B[1])):1};
+const rg=(x,y)=>{const t=atan2(y,x)-2.4;return br(x,y)*(1-.24*exp(-((t/.35)**2)))};
+const front=(x,y,w)=>{const p=pec(x,y),s=skin(x,y),h=hypot(x,y),k=ss(.93,.62,rg(x,y)),f=.28+.85*ss(.4,3,h)-.42*exp(-w/.3)*ss(.8,2.5,h);return p+.45+max(0,s-p-.45-f)*k};
+const lowY=x=>-8+(2-x)*1.27,inPec=(x,y)=>y>lowY(x);
+const ribY=(k,x)=>-8.6+3.4*k-1*exp(-(((x-1)/4)**2))+(x<0?-.14*x:0);
+const RD=.55;
+/* ---------- протоки ---------- */
+const segs=[],tips=[],tubes=[],sinus=[];
+const gz=(x,y,f)=>{const p=pec(x,y)+.45,g=front(x,y,1);return p+(g-p)*f};
+const N=16;for(let i=0;i<N;i++){const a=i/N*2*PI+.1+rnd()*.12,f=.35+rnd()*.35,ca=cos(a),sa=sin(a),s0=skin(0,0);
+ const lim=(()=>{let r=1;while(rg(ca*r,sa*r)<.74)r+=.1;return r})();
+ const pt=(r,b)=>{const x=cos(a+b)*r,y=sin(a+b)*r;return[x,y,gz(x,y,f)]};
+ const m=[[ca*.12,sa*.12,s0+.78],[ca*.2,sa*.2,s0+.1],[ca*.5,sa*.5,s0-.6],pt(1.1,0),pt(lim*.42,0)];tubes.push([m,.075]);sinus.push(pt(.95,0));
+ for(const b of[-.13,.02,.15]){const e=lim*(.78+rnd()*.2),q=[m[4],pt(lim*.6,b*.6),pt(e,b)];tubes.push([q,.05]);
+  tips.push(q[2]);for(const c of[-.09,.09]){const w=[q[1],pt(e*.85,b+c)];tubes.push([w,.035]);tips.push(w[1])}}}
+for(const[q,r]of tubes)for(let i=1;i<q.length;i++)segs.push([...q[i-1],...q[i],r]);
+const segD=(s,x,y,z)=>{const a=s[3]-s[0],b=s[4]-s[1],c=s[5]-s[2],t=max(0,min(1,((x-s[0])*a+(y-s[1])*b+(z-s[2])*c)/(a*a+b*b+c*c)));return hypot(s[0]+a*t-x,s[1]+b*t-y,s[2]+c*t-z)};
+/* ---------- узлы и очаг ---------- */
+const nodes=[[-8.7,5,-.05],[-9.6,3.4,-.1],[-9.9,6.2,-.3],[-8.3,2.6,-.1],[-7.4,8.3,-1.9],[-6.4,7.2,-1.9],[-4.6,9.9,-1.7],[-3.6,10.3,-1.8],[7.4,5.9,-2.2],[7.4,2.5,-2.2]].map(([x,y,q],i)=>[x,y,pec(x,y)+q,i<4?.62:.42,.42,i<4?.36:.28]);
+const LC=[-3.46,2,0];LC[2]=gz(LC[0],LC[1],.62);
+const LR={cyst:[.75,.75,.5],fa:[.8,.7,.42],ca:[.5,.5,.68],fl:[.62,1.2,.36]};let kind='none';
+const lesD=(x,y,z)=>{const r=LR[kind];if(!r)return 9;const a=x-LC[0],b=y-LC[1],c=z-LC[2];let d=hypot(a/r[0],b/r[1],c/r[2]);if(kind=='ca'&&d<2)d*=1+.1*sin(atan2(c,a)*9+b*4)+.07*sin(atan2(c,a)*17+1)+.08*sin(atan2(b,a)*8);return d};
+/* классификация точки */
+function tis(x,y,z,S=segs){const s=skin(x,y);if(z>s)return'';const d=s-z,p=pec(x,y);if(d<.2)return hypot(x,y)<1.9?'nip':'skin';
+ if(kind!='none'&&lesD(x,y,z)<1)return'les';
+ for(const n of nodes){const a=(x-n[0])/n[3],b=(y-n[1])/n[4],c=(z-n[2])/n[5];if(a*a+b*b+c*c<1)return'node'}
+ if(z>p+.05){if(br(x,y)<1.02){const w=wall(x,y),g=front(x,y,w),b=p+.45;if(g>b+.12){if(z<g-.035&&z>b){for(const q of S)if(segD(q,x,y,z)<q[6]+.02)return'duct';return'gland'}if(z<g+.035&&z>b)return'mf'}
+   if(z<=b)return'rfat';if(w<.3&&wall(x+.16*sin(z*4+y*2),y+.16*sin(z*3+x*2))<.05)return'coop'}
+  return abs(d-.5-.08*sin(x*2+y))<.022?'sf':'fat'}
+ if(z>p-.05)return'pf';const q=p-z;if(q<.9)return inPec(x,y)?'pec':'ic';
+ for(let k=0;k<6;k++)if(hypot(y-ribY(k,x),q-1.9)<RD)return'rib';
+ if(q<1.5&&q>1&&x<-3&&y>1&&abs((y-3)-(-3.5-x)*1.45)<2.4)return'pmin';
+ return q<2.55?'ic':q<2.65?'pl':'lung'}
+/* ---------- сцена ---------- */
+const st=$('stage'),R=(()=>{try{return new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('wait').textContent='Не удалось запустить 3D: браузер не поддерживает WebGL.';throw e}})();R.setPixelRatio(min(devicePixelRatio,2));R.localClippingEnabled=true;R.outputColorSpace=THREE.SRGBColorSpace;R.useLegacyLights=true;st.insertBefore(R.domElement,$('labs'));$('wait').remove();
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.5,200),ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enablePan=false;ctl.minDistance=14;ctl.maxDistance=70;ctl.target.set(-1,1,0);
+sc.add(new THREE.HemisphereLight(0xfff4ea,0x5a4a48,.7));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(-9,14,18);sc.add(L);const L2=new THREE.DirectionalLight(0xbfe8ff,.25);L2.position.set(14,-4,4);sc.add(L2);
+const plane=new THREE.Plane(new THREE.Vector3(-1,0,0),99),G={};for(const k in T)G[k]=new THREE.Group(),G[k].userData.k=k,sc.add(G[k]);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.62,side:2,clippingPlanes:[plane],...o});
+const add=(k,g,m)=>{const o=new THREE.Mesh(g,m);o.userData.k=k;G[k].add(o);return o};
+const B=a=>{const c=cos(a),s=sin(a),p=2.8;return(abs(c/(c<0?11.5:8.6))**p+abs(s/(s<0?8.6:11.5))**p)**(-1/p)};
+/* диск в полярной сетке + боковая юбка */
+function disc(z,R1,o={}){const{nr=90,na=160,r0=0,skirt,col,pw=1.35}=o,v=[],c=[],ix=[],q=new THREE.Color();const rows=nr+1+(skirt?1:0);
+ for(let i=0;i<rows;i++)for(let j=0;j<=na;j++){const a=j/na*2*PI,e=min(i,nr)/nr,r=r0+(R1(a)-r0)*e**pw,x=cos(a)*r,y=sin(a)*r;v.push(x,y,i>nr?skirt(x,y):z(x,y));if(col){q.set(col(x,y));c.push(q.r,q.g,q.b)}}
+ for(let i=0;i<rows-1;i++)for(let j=0;j<na;j++){const a=i*(na+1)+j,b=a+na+1;ix.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g}
+const skinM=add('skin',disc((x,y)=>skin(x,y)+nipB(x,y),B,{r0:1.92,skirt:(x,y)=>skin(x,y)-.2,nr:70}),mat(T.skin[4]));
+const nipM=add('nip',disc((x,y)=>skin(x,y)+nipB(x,y),()=>1.93,{nr:50,pw:1,col:(x,y)=>hypot(x,y)<.62?'#9c4d42':'#bb7160'}),mat('#fff',{vertexColors:true}));
+add('fat',disc((x,y)=>{const w=wall(x,y);return max(pec(x,y)+.3,skin(x,y)-.22-.38*exp(-w/.22)*ss(.6,2,hypot(x,y)))},B,{nr:190,na:300,pw:1,skirt:(x,y)=>pec(x,y)+.02}),mat(T.fat[4],{roughness:.5}));
+const RG=a=>{let r=2;while(rg(cos(a)*r,sin(a)*r)<.92)r+=.03;return r};
+const gl=disc((x,y)=>front(x,y,wall(x,y))+.05*sin(x*5+sin(y*3))*sin(y*5)*ss(.9,.6,rg(x,y)),RG,{nr:150,na:260,pw:1});add('gland',gl,mat(T.gland[4],{roughness:.7}));add('gland',disc((x,y)=>pec(x,y)+.45,RG,{nr:12,na:80}),mat('#d98a7e'));
+add('mf',disc((x,y)=>front(x,y,wall(x,y))+.07,RG,{nr:120,na:200,pw:1}),mat(T.mf[4],{transparent:true,opacity:.5,depthWrite:false}));
+add('rfat',disc((x,y)=>pec(x,y)+.06+.34*ss(1.02,.85,br(x,y)),a=>{let r=2;while(br(cos(a)*r,sin(a)*r)<1.02)r+=.03;return r},{nr:40}),mat(T.rfat[4]));
+/* связки Купера: стенки ячеек */
+{const v=[],ix=[];const ks=Object.keys(seeds);for(const k of ks){const[i,j]=k.split(',').map(Number),s=seeds[k];if(hypot(...s)>10)continue;
+ for(let a=-2;a<3;a++)for(let b=-2;b<3;b++){const n=seeds[(i+a)+','+(j+b)];if(!n||(a<0||(a==0&&b<=0)))continue;const mx=(s[0]+n[0])/2,my=(s[1]+n[1])/2,dx=-(n[1]-s[1]),dy=n[0]-s[0],l=hypot(dx,dy),ux=dx/l,uy=dy/l;let t0=-3,t1=3;
+  for(let c=-2;c<3;c++)for(let d=-2;d<3;d++){const m=seeds[(i+c)+','+(j+d)];if(!m||m==s||m==n)continue;const nx=m[0]-s[0],ny=m[1]-s[1],h=(m[0]**2+m[1]**2-s[0]**2-s[1]**2)/2-(mx*nx+my*ny),q=ux*nx+uy*ny;if(abs(q)<1e-6){if(h<0)t1=-9}else if(q>0)t1=min(t1,h/q);else t0=max(t0,h/q)}
+  if(t1-t0<.05)continue;const U=6,V=4,o=v.length/3;let ok=1;for(let u=0;u<=U;u++){const t=t0+(t1-t0)*u/U,x=mx+ux*t,y=my+uy*t;if(br(x,y)>.98||hypot(x,y)<1.1)ok=0;const lo=front(x,y,0),hi=skin(x,y)-.2;for(let w=0;w<=V;w++){const e=w/V,z=lo+(hi-lo)*e*(1-.32*sin(u/U*PI)*e),bw=.1*sin(e*PI)*sin(u/U*PI);v.push(x+uy*bw,y-ux*bw,z)}}
+  if(!ok){v.length=o*3;continue}for(let u=0;u<U;u++)for(let w=0;w<V;w++){const p=o+u*(V+1)+w,r=p+V+1;ix.push(p,r,p+1,r,r+1,p+1)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();add('coop',g,mat(T.coop[4],{transparent:true,opacity:.82}))}
+const V3=a=>new THREE.Vector3(...a),tube=(k,q,r,c,n=24)=>add(k,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(V3)),n,r,8),mat(c));
+for(const[q,r]of tubes)tube('duct',q,r*1.25,T.duct[4],q.length*5);
+const sph=new THREE.SphereGeometry(1,20,14);for(const s of sinus){const o=add('duct',sph,mat('#7cc9e2'));o.position.set(...s);o.scale.set(.17,.17,.13)}
+{const n=11,I=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),mat(T.lob[4]),tips.length*n),m=new THREE.Matrix4();let c=0;for(const t of tips)for(let i=0;i<n;i++){const s=.1+rnd()*.08;m.makeScale(s,s,s);m.setPosition(t[0]+(rnd()-.5)*.6,t[1]+(rnd()-.5)*.6,t[2]+(rnd()-.5)*.4);I.setMatrixAt(c++,m)}I.userData.k='lob';I.frustumCulled=false;G.lob.add(I)}
+/* мышцы: веер волокон */
+const fib=(c1,c2)=>{const c=document.createElement('canvas');c.width=1024;c.height=64;const g=c.getContext('2d');g.fillStyle=c1;g.fillRect(0,0,1024,64);for(let i=0;i<420;i++){g.globalAlpha=.12+rnd()*.4;g.fillStyle=rnd()<.35?'#e9b7a4':c2;g.fillRect(rnd()*1024,0,1+rnd()*4,64)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+function fan(k,a,b,org,off,th,t){const crv=new THREE.CatmullRomCurve3(org.map(p=>new THREE.Vector3(p[0],p[1],0)),false,'centripetal'),NU=60,NT=40,v=[],uv=[],ix=[],W=2*NU;
+ for(let i=0;i<=NT;i++)for(let j=0;j<=W;j++){const f=j<=NU,u=(f?j:W-j)/NU,o=crv.getPoint(u),e=i/NT,x=(a[0]+(b[0]-a[0])*u)*(1-e)+o.x*e,y=(a[1]+(b[1]-a[1])*u)*(1-e)+o.y*e,h=th/2*(1-(2*u-1)**6);v.push(x,y,pec(x,y)-off-th/2+(f?h:-h));uv.push(u,e)}
+ for(let i=0;i<NT;i++)for(let j=0;j<W;j++){const p=i*(W+1)+j,r=p+W+1;ix.push(p,r,p+1,r,r+1,p+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();add(k,g,mat('#fff',{map:t}))}
+fan('pec',[-11,8.5],[-10,10.6],[[2,-8],[6.5,-7],[8.4,-3],[8.5,3],[8.2,8],[4,11]],.02,.88,fib('#b8413a','#8a2422'));
+fan('pmin',[-9.8,11],[-9,11.4],[[-5,-.2],[-4,3],[-3,6.3]],1,.5,fib('#96302f','#6d1b1c'));
+add('ic',disc((x,y)=>pec(x,y)-.15-1.85*ss(-1.2,.4,y-lowY(x)),B,{nr:60,skirt:(x,y)=>pec(x,y)-2.5}),mat('#fff',{map:null,vertexColors:false,color:T.ic[4]}));
+add('pl',disc((x,y)=>pec(x,y)-2.58,B,{nr:30,skirt:(x,y)=>pec(x,y)-3.3}),mat(T.lung[4]));
+for(let k=0;k<6;k++){const q=[],q2=[];for(let x=-11;x<=8.6;x+=.7){const y=ribY(k,x),a=atan2(y,x);if(hypot(x,y)>B(a)-.3)continue;(x<4.5?q:q2).push([x,y,pec(x,y)-1.9])}if(q.length>2){if(q2.length)q.push(q2[0]);tube('rib',q,RD,T.rib[4],60)}if(q2.length>2)tube('rib',q2,RD*.97,'#bcd0c9',20)}
+/* сосуды */
+const zz=(x,y,q)=>[x,y,pec(x,y)+q],AR='#c62f2a',VE='#3f63b5';
+tube('ves',[-8,-4,0,4,8,10].map(y=>zz(7.8,y,-2.35)),.13,AR,50);tube('ves',[-8,-4,0,4,8,10].map(y=>zz(8.15,y,-2.35)),.13,VE,50);
+for(const y of[-.6,2.6,6])tube('ves',[zz(7.8,y,-2.3),zz(7,y,-.6),zz(6,y*.9,.5),zz(4.4,y*.75,1.3),zz(2.6,y*.5,2.4)],.075,AR,40);
+tube('ves',[[-8.6,10],[-8.8,7],[-8.2,4],[-7.4,1],[-6.6,-2],[-5.6,-5]].map(p=>zz(...p,-.02)),.12,AR,50);tube('ves',[[-8.9,10],[-9.1,7],[-8.5,4],[-7.7,1],[-6.9,-2]].map(p=>zz(...p,-.02)),.12,VE,50);
+for(const[y,e]of[[5,3],[1.5,.6],[-2,-1.6]])tube('ves',[zz(-8.2+(4-y)*.22,y,0),zz(-6,y*.95,.6),zz(-4.2,e,1.6),zz(-2.4,e*.6,2.7)],.07,AR,40);
+for(let i=0;i<9;i++){const a=i/9*2*PI+.3;tube('ves',[2.1,3.4,4.8,6.2].map((r,j)=>{const x=cos(a+j*.07*(i%2?1:-1))*r,y=sin(a+j*.07)*r;return[x,y,skin(x,y)-.3]}),.05,VE,24)}
+nodes.forEach(n=>{const o=add('node',sph,mat(T.node[4]));o.position.set(n[0],n[1],n[2]);o.scale.set(n[3],n[4],n[5])});
+let lesM;
+/* срез */
+const cc=document.createElement('canvas');cc.width=420;cc.height=230;const cg=cc.getContext('2d'),ct=new THREE.CanvasTexture(cc);ct.colorSpace=THREE.SRGBColorSpace;const Y0=-9,Y1=12,Z0=-8.5,Z1=6.2;
+const capG=new THREE.BufferGeometry();capG.setAttribute('position',new THREE.Float32BufferAttribute([0,Y0,Z0,0,Y1,Z0,0,Y1,Z1,0,Y0,Z1],3));capG.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));capG.setIndex([0,1,2,0,2,3]);
+const cap=new THREE.Mesh(capG,new THREE.MeshBasicMaterial({map:ct,alphaTest:.5,side:2}));cap.visible=false;sc.add(cap);
+const RGB={};for(const k in T)RGB[k]=[1,3,5].map(i=>parseInt(T[k][4].slice(i,i+2),16));
+let cut=99;function doCut(v){cut=v>=8.5?99:v;plane.constant=cut;cap.visible=cut<99;$('cutv').textContent=cut<99?(v==0?'через сосок':abs(v).toLocaleString('ru')+' см '+(v<0?'латеральнее':'медиальнее')+' соска'):'выключен';if(cut==99)return;cap.position.x=cut+.01;
+ const W=cc.width,H=cc.height,im=cg.createImageData(W,H),S=segs.filter(s=>min(s[0],s[3])<cut+.2&&max(s[0],s[3])>cut-.2);
+ for(let i=0;i<W;i++){const y=Y0+(Y1-Y0)*(i+.5)/W;if(hypot(cut,y)>B(atan2(y,cut)))continue;const lo=pec(cut,y)-3.3;for(let j=0;j<H;j++){const z=Z1-(Z1-Z0)*(j+.5)/H;if(z<lo)break;const t=tis(cut,y,z,S);if(!t)continue;const c=RGB[t],n=.93+.12*(((i*73+j*151)%17)/17),o=(j*W+i)*4;for(let e=0;e<3;e++)im.data[o+e]=c[e]*n;im.data[o+3]=255}}
+ cg.putImageData(im,0,0);ct.needsUpdate=true}
+/* ---------- датчик и УЗ ---------- */
+const probe=new THREE.Group();sc.add(probe);{const m=new THREE.MeshStandardMaterial({color:'#eef1f0',roughness:.35}),d=new THREE.MeshStandardMaterial({color:'#2b3335',roughness:.5}),bx=(w,h,t,z,q)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,t),q);o.position.z=z;probe.add(o)};bx(4,.9,.25,.15,d);bx(4.3,1.15,1.3,.92,m);const c=new THREE.Mesh(new THREE.CylinderGeometry(.62,1.25,3,24),m);c.rotation.x=PI/2;c.scale.x=1.15;c.position.z=3;probe.add(c);const k=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,0,4.4],[0,-.3,5.6],[-.6,-1.6,6.6],[-1.2,-4,7]].map(V3)),30,.16,8),d);probe.add(k);const mk=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshBasicMaterial({color:'#36e0c8'}));mk.position.set(-2.1,0,1);probe.add(mk)}
+const UW=210,UH=276,CW=3.8,CD=5,uc=document.createElement('canvas');uc.width=UW;uc.height=UH;const ug=uc.getContext('2d'),ut=new THREE.CanvasTexture(uc);ut.colorSpace=THREE.SRGBColorSpace;
+const fanM=new THREE.Mesh(new THREE.PlaneGeometry(CW,CD),new THREE.MeshBasicMaterial({map:ut,side:2,transparent:true,opacity:.92,depthTest:false}));fanM.rotation.x=PI/2;fanM.position.z=-CD/2;fanM.renderOrder=5;probe.add(fanM);
+const bl=(a,w,h,kx,ky)=>{const o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,n=0;for(let j=-ky;j<=ky;j++)for(let i=-kx;i<=kx;i++){s+=a[((y+j+h)%h)*w+(x+i+w)%w];n++}o[y*w+x]=s/n}return o};
+const raw=()=>Float32Array.from({length:UW*UH},()=>rnd()+rnd()*rnd()),nz=bl(raw(),UW,UH,1,0),st1=bl(raw(),UW,UH,11,1);
+const E={skin:.8,nip:.72,fat:.27,sf:.72,mf:.92,coop:.8,gland:.62,duct:.05,rfat:.27,pf:.95,pec:.27,pmin:.25,ic:.24,rib:.2,pl:1,lung:.3,node:.22};
+const pr={h:10,d:4,o:0},tm=new Uint8Array(UW*UH),K=['',...Object.keys(T)];let hideL=false,O,Nn,Tt;
+function scan(){const a=PI/2-pr.h/12*2*PI,x=cos(a)*pr.d,y=sin(a)*pr.d,e=.15,gx=(skin(x+e,y)-skin(x-e,y))/(2*e),gy=(skin(x,y+e)-skin(x,y-e))/(2*e);
+ Nn=new THREE.Vector3(-gx*.35,-gy*.35,1).normalize();const ta=pr.o?a+PI/2:a;Tt=new THREE.Vector3(-cos(ta),-sin(ta),0);Tt.addScaledVector(Nn,-Tt.dot(Nn)).normalize();const Bb=new THREE.Vector3().crossVectors(Nn,Tt);O=new THREE.Vector3(x,y,skin(x,y));
+ probe.matrixAutoUpdate=true;probe.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Tt,Bb,Nn));probe.position.copy(O);
+ const S=segs.filter(s=>{const q=i=>(s[i]-x)*Bb.x+(s[i+1]-y)*Bb.y+(s[i+2]-O.z)*Bb.z,m=q(0),n=q(3);return min(m,n)<.35&&max(m,n)>-.35});
+ const im=ug.createImageData(UW,UH);
+ const Tc=O.z-pec(x,y);for(let i=0;i<UW;i++){const u=((i+.5)/UW-.5)*CW,px=x+Tt.x*u,py=y+Tt.y*u,s0=skin(px,py);let at=hypot(px,py)<.6?.4:1,ribd=0;const T0=s0-pec(px,py),T1=(Tc+(T0-Tc)*.35)*(Tc>2?.82:1);
+  for(let j=0;j<UH;j++){const v0=(j+.5)/UH*CD,v=v0<T1?v0*T0/T1:v0-T1+T0,X=px-Nn.x*v,Y=py-Nn.y*v,Z=s0-Nn.z*v,t=tis(X,Y,Z,S),id=j*UW+i;tm[id]=K.indexOf(t);let b=E[t]||0;const n=nz[id],q=st1[id];
+   if(t=='fat'||t=='rfat')b+=q>.86?.28:0;else if(t=='gland')b+=(q-.75)*1.5;else if(t=='pec'||t=='pmin'||t=='ic')b+=.32*max(0,sin(v*34+q*7)-.35);
+   else if(t=='rib'){if(X>4.5)b=.3;else{b=ribd<5?1.1:.05;ribd++;at*=.93}}
+   else if(t=='lung')b=.3*max(0,sin(v*16))+.1;
+   else if(t=='node'){for(const m of nodes)if(hypot((X-m[0])/m[3],(Y-m[1])/m[4],(Z-m[2])/m[5])<.55)b=.7}
+   else if(t=='les'){const d=lesD(X,Y,Z);if(kind=='cyst'){b=d>.94?.85:.02;at=min(1.5,at*1.006)}else if(kind=='fa'){b=d>.94?.8:.3;at=min(1.15,at*1.002)}else if(kind=='ca'){b=.13;at*=.985}else b=d>.94?.75:.27+(q>.86?.28:0)}
+   if(kind=='ca'&&t!='les'&&(t=='gland'||t=='duct')){const d=lesD(X,Y,Z);if(d<1.35)b=.85}
+   const g=min(255,max(0,255*b*at*(.42+.8*n)*(1-.05*v)));im.data.set([g,g,g*1.04,255],id*4)}}
+ ug.putImageData(im,0,0);ut.needsUpdate=true;
+ $('clkv').textContent=pr.h.toLocaleString('ru')+' ч';$('dstv').textContent=pr.d.toLocaleString('ru')+' см';$('clk').value=pr.h;$('dst').value=pr.d;drawUS()}
+const uv=$('us');let geo={};
+function drawUS(){const w=uv.clientWidth,r=min(devicePixelRatio||1,2),l=26,iw=(w-l)*(w<360?.56:.6),ih=iw*CD/CW,g=uv.getContext('2d');uv.width=w*r;uv.height=(ih+16)*r;uv.style.height=ih+16+'px';g.scale(r,r);g.fillStyle='#000';g.fillRect(0,0,w,ih+16);g.imageSmoothingQuality='high';g.drawImage(uc,l,8,iw,ih);geo={l,iw,ih};
+ g.font='13px "Golos Text",sans-serif';g.fillStyle='#b9cfcd';g.textBaseline='middle';for(let i=0;i<=5;i++){g.fillText(i,6,8+ih*i/5*.98+3);g.fillRect(l-6,8+ih*i/5,5,1)}
+ g.fillStyle='#36e0c8';g.beginPath();g.arc(l+8,17,4,0,7);g.fill();if(hideL)return;
+ const seen={},it=[],ci=[.9,.7,.5,.3];for(const f of ci){const i=floor(UW*f);let a=0;for(let j=1;j<=UH;j++){const t=j<UH?tm[j*UW+i]:0;if(t!=tm[a*UW+i]){const k=K[tm[a*UW+i]];if(k&&!seen[k]&&(j-a>3||/mf|pf|pl|sf|coop|duct/.test(k))){seen[k]=1;it.push([k,f,(a+j)/2/UH])}a=j}}}
+ it.sort((a,b)=>a[2]-b[2]);const h=17,ys=it.map(q=>8+q[2]*ih);for(let i=0;i<ys.length;i++)ys[i]=max(ys[i],i?ys[i-1]+h:12);let lim=ih+6;for(let i=ys.length-1;i>=0;i--){ys[i]=min(ys[i],lim);lim=ys[i]-h}
+ const SN={mf:'Маммарная фасция',pf:'Фасция мышцы',gland:'Железа',sf:'Поверхн. фасция',pec:'Б. грудная м.',pmin:'М. грудная м.',ic:'Межрёберные м.',rfat:'Ретромам. жир',duct:'Проток',nip:'Ареола',les:P[kind][0],node:'Лимфоузел',rib:'Ребро'};
+ it.forEach(([k,f,v],i)=>{const X=l+iw*f,Y=8+v*ih,x=l+iw+14;g.strokeStyle='#36e0c8aa';g.lineWidth=1;g.beginPath();g.moveTo(X,Y);g.lineTo(l+iw+4,Y);g.lineTo(x-2,ys[i]);g.stroke();g.fillStyle='#36e0c8';g.fillRect(X-2,Y-2,4,4);g.fillStyle='#eaf6f4';g.fillText(SN[k]||T[k][0],x+1,ys[i],w-x-4)})}
+/* ---------- интерфейс ---------- */
+const state={},LN=['skin','nip','fat','coop','mf','gland','lob','duct','rfat','pec','pmin','rib','ic','pl','ves','node'],LT=['Скрыто','Прозрачно','Видно'];
+function apply(k){const s=state[k],g=G[k];g.visible=s>0;g.traverse(o=>{if(!o.isMesh)return;const m=o.material;m.u??={o:m.opacity,t:m.transparent,d:m.depthWrite};m.transparent=s==1||m.u.t;m.opacity=s==1?min(.2,m.u.o):m.u.o;m.depthWrite=s==1?false:m.u.d;m.needsUpdate=true})}
+$('lay').innerHTML=LN.map(k=>`<button data-k="${k}"><s style="background:${T[k][4]}"></s><span>${k=='pl'?'Плевра и лёгкое':T[k][0]}</span><em></em></button>`).join('');
+const setL=(k,s)=>{state[k]=s;apply(k);$('lay').querySelector(`[data-k=${k}] em`).textContent=LT[s]};
+$('lay').onclick=e=>{const b=e.target.closest('button');if(b){const k=b.dataset.k;setL(k,(state[k]+2)%3);tell(k);labels([k])}};
+const VW=[['Снаружи','2222222222222222',[-13,7,38],['skin','nip']],['Жировые дольки','0222222222222222',[-13,7,38],['fat','nip']],['Железа и связки','0202022222222222',[-16,9,36],['coop','gland','pec']],['Протоки','1200002220222210',[-9,5,38],['duct','lob','rfat']],['Лимфоузлы','1200012200122122',[-20,12,34],['node','pmin','ves','gland']],['Грудная стенка','0000000001221200',[-10,5,40],['pec','ic','rib']],['Срез через сосок','2222222222222222',[39,6,17],['gland','fat','pec','rib'],0],['Датчик','1200011211111200',[10,26,24],['nip']]];
+const AN={skin:[-3,-4.4],nip:[0,.2],fat:[-4,2],coop:[2.6,3.4],gland:[-2.4,-2.2],duct:[1.7,1.5],lob:[3.6,-1.4],rfat:[-4.2,-3.4],pec:[5.5,7],pmin:[-6.8,6.6],rib:[-3,-6.6],ic:[-7.5,-1],node:[-9.6,3.4],ves:[6.6,2.6],mf:[2,-3],pl:[0,-8]},AZ={skin:[1,.1],nip:[1,.8],fat:[1,-.2],coop:[1,-.5],gland:[1,-.9],duct:[1,-1.1],lob:[0,1],rfat:[0,.4],pec:[0,0],pmin:[0,-1],rib:[0,-1.4],ic:[0,-.3],node:[0,.2],ves:[0,-.2],mf:[1,-.8],pl:[0,-2.6]};
+let la=[];function labels(a){$('labs').innerHTML='';la=a.filter(k=>AN[k]&&state[k]).map(k=>{const s=document.createElement('span');s.textContent=T[k][0];$('labs').append(s);let[x,y]=AN[k],z;if(cut<99){x=cut;const f={gland:[-1.5,1.6],fat:[4.6,1.9],pec:[4,-.5],rib:[ribY(2,0),-1.9]}[k]||[y,0];y=f[0];z=pec(x,y)+f[1]}else z=(AZ[k][0]?skin:pec)(x,y)+AZ[k][1];return[s,new THREE.Vector3(x,y,z)]});need=1}
+$('views').innerHTML=VW.map((v,i)=>`<button data-i="${i}" aria-pressed="false">${v[0]}</button>`).join('');
+let need=1;function view(i){const v=VW[i];LN.forEach((k,j)=>setL(k,+v[1][j]));$('cut').value=v[4]??8.5;doCut(v[4]??8.5);probe.visible=i!=5&&i!=6;fanM.visible=i==7;const f=max(1,1.25/cam.aspect);let cp=v[2];if(i==7){const b=new THREE.Vector3().crossVectors(Nn,Tt);if(b.y<0||(abs(b.y)<.2&&b.x>0))b.negate();cp=[b.x*29,b.y*29+3,29]}cam.position.set(...cp.map(q=>q*f));ctl.update();document.querySelectorAll('#views button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i));labels(v[3])}
+$('views').onclick=e=>{const b=e.target.closest('button');if(b)view(+b.dataset.i)};
+let hl;function tell(k){if(hl)hl.traverse(o=>o.material?.emissive?.set(0));const t=T[k];if(!t)return;const g=k=='sf'?G.fat:k=='pf'?G.pec:k=='lung'?G.pl:G[k];hl=g;g.traverse(o=>o.material?.emissive?.set(k=='skin'?'#1c0a06':'#331408'));
+ $('info').innerHTML=k=='les'?`<h2>${P[kind][0]}</h2><p>${P[kind][1]}</p>`:`<h2>${t[0]}</h2><p><i>${t[1]}</i></p><p>${t[2]}</p><p><b>На УЗИ:</b> ${t[3]}</p>`;need=1}
+$('cut').oninput=e=>{doCut(+e.target.value);labels([]);need=1};
+$('clk').oninput=e=>{pr.h=+e.target.value;move()};$('dst').oninput=e=>{pr.d=+e.target.value;move()};
+$('ori').onclick=e=>{const b=e.target.closest('button');if(!b)return;pr.o=+b.dataset.o;[...$('ori').children].forEach(c=>c.setAttribute('aria-pressed',c==b));move()};
+let pend=0;function move(){probe.visible=true;if(!pend)pend=requestAnimationFrame(()=>{pend=0;scan();need=1;if(quiz)ask()})}
+$('path').innerHTML=Object.keys(P).map(k=>`<button data-k="${k}" aria-pressed="${k=='none'}">${P[k][0]}</button>`).join('');$('ptxt').textContent=P.none[1];
+$('path').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;[...$('path').children].forEach(c=>c.setAttribute('aria-pressed',c==b));$('ptxt').textContent=P[kind][1];G.les.clear();
+ if(kind!='none'){const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position,r=LR[kind];for(let i=0;i<p.count;i++){let x=p.getX(i)*r[0],y=p.getY(i)*r[1],z=p.getZ(i)*r[2],f=1/lesD(LC[0]+x,LC[1]+y,LC[2]+z);p.setXYZ(i,x*f,y*f,z*f)}g.computeVertexNormals();lesM=add('les',g,mat({cyst:'#3f8fd0',fa:'#e8e0d0',ca:'#5a2350',fl:'#efc04f'}[kind]));lesM.position.set(...LC);pr.h=10;pr.d=4;view(7);tell('les')}else tell('gland');if(cut<99)doCut(cut);move()};
+/* выбор на срезе УЗ */
+uv.onclick=e=>{const b=uv.getBoundingClientRect(),i=floor((e.clientX-b.left-geo.l)/geo.iw*UW),j=floor((e.clientY-b.top-8)/geo.ih*UH);if(i<0||j<0||i>=UW||j>=UH)return;let k=K[tm[j*UW+i]];
+ if(quiz){let ok=false;for(let a=-4;a<5;a++)for(let c=-4;c<5;c++)if(K[tm[(j+a)*UW+i+c]]==goal&&i+c>=0&&i+c<UW)ok=true;if(done)return;done=true;n++;if(ok)good++;$('qres').textContent=(ok?'Верно. ':'Нет, здесь: '+(k?T[k][0]:'вне ткани')+'. ')+`Счёт ${good} из ${n}.`;hideL=false;drawUS();tell(goal);$('qgo').textContent='Следующий вопрос';return}
+ if(k)tell(k)};
+let quiz=false,goal,done,n=0,good=0;function ask(){const c={};for(const t of tm)c[K[t]]=(c[K[t]]||0)+1;const o=Object.keys(c).filter(k=>k&&k!=goal&&c[k]>150&&!/lung|nip|sf|les/.test(k));goal=o[floor(Math.random()*o.length)];done=false;hideL=true;drawUS();$('qq').textContent='Покажите: '+T[goal][0].toLowerCase();$('qres').textContent='';$('qgo').textContent='Другой вопрос';$('info').innerHTML='<p>Идёт задание: описание появится после ответа.</p>'}
+$('qgo').onclick=()=>{if(!quiz){n=good=0;quiz=true}$('qend').hidden=false;const h=[1,2,4,5,7,8,10,11];pr.h=h[floor(Math.random()*h.length)];pr.d=3+floor(Math.random()*3);scan();ask();need=1;uv.scrollIntoView({block:'center',behavior:'smooth'})};
+$('qend').onclick=()=>{quiz=false;hideL=false;$('qend').hidden=true;$('qgo').textContent='Начать';$('qq').textContent='';drawUS()};
+/* выбор и перетаскивание в 3D */
+const rc=new THREE.Raycaster(),mp=new THREE.Vector2(),ray=e=>{const b=R.domElement.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);rc.setFromCamera(mp,cam)};let drag=false,dn;
+R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];ray(e);const h=probe.visible?rc.intersectObjects(probe.children.filter(o=>o!=fanM)):[];if(h.length){drag=true;ctl.enabled=false;R.domElement.setPointerCapture(e.pointerId);e.stopImmediatePropagation()}},true);
+R.domElement.addEventListener('pointermove',e=>{if(!drag)return;ray(e);const h=rc.intersectObjects([skinM,nipM])[0];if(!h)return;const{x,y}=h.point;pr.d=min(10,Math.round(hypot(x,y)*2)/2);let c=Math.round((PI/2-atan2(y,x))/(2*PI)*24)/2;pr.h=((c-.5+24)%12)+.5;move()});
+R.domElement.addEventListener('pointerup',e=>{const m=dn&&hypot(e.clientX-dn[0],e.clientY-dn[1])<6;if(drag){drag=false;ctl.enabled=true;return}if(!m)return;ray(e);if(quiz)return;
+ const vis=[];for(const k in G)if(G[k].visible)vis.push(...G[k].children);if(cap.visible)vis.push(cap);const h=rc.intersectObjects(vis,false).filter(q=>q.object==cap||q.point.x<=cut),f=q=>q.object!=cap&&state[q.object.userData.k]==1;
+ for(const q of[...h.filter(q=>!f(q)),...h.filter(f)]){let k=q.object.userData.k;if(q.object==cap){k=tis(cut,q.point.y,q.point.z);if(!k)continue}tell(k);break}});
+R.domElement.addEventListener('pointercancel',()=>{drag=false;ctl.enabled=true});
+const size=()=>{const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,-Math.min(38,h*.06),w,h);need=1};let first=1;
+const ro=new ResizeObserver(()=>{size();if(first){first=0;view(0)}});ro.observe(st);const ro2=new ResizeObserver(()=>requestAnimationFrame(drawUS));ro2.observe(uv.parentElement);
+ctl.addEventListener('change',()=>need=1);const v=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);if(!need)return;need=0;R.render(sc,cam);const w=st.clientWidth,h=st.clientHeight,used=[];for(const[s,p]of la){v.copy(p).project(cam);const sw=s.offsetWidth;let X=min(w-sw-8,max(8,(v.x+1)/2*w-sw/2)),Y=min(h-30,max(84,(1-v.y)/2*h-12));for(const u of used)if(abs(u[1]-Y)<24&&X<u[0]+u[2]&&u[0]<X+sw)Y=u[1]+25;used.push([X,Y,sw]);s.style.transform=`translate(${X}px,${Y}px)`}})();
+scan();tell('gland');document.fonts?.ready.then(drawUS);
+}
+</script>
+<script src="offline.js"></script>
+</body></html>

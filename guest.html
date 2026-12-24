@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гостевой вход — Академия УЗИ</title>
+<meta name="description" content="Посмотрите Академию УЗИ без регистрации: 3D-модель печени, содержание курса, стоимость и способ оплаты.">
+<style>
+:root{--bg:#f3f6f7;--paper:#fff;--ink:#18232f;--muted:#5b6b78;--line:#d5e0e3;--navy:#1f3864;--teal:#007a7a;--soft:#e2f1f1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1519;--paper:#172027;--ink:#e5edf0;--muted:#9db0ba;--line:#2b3a43;--navy:#9cb6e6;--teal:#4cc3c3;--soft:#16302f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans","Segoe UI",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:18px}
+.eyebrow{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(26px,5vw,36px)/1.15 Georgia,"Times New Roman",serif;color:var(--navy);margin:6px 0 0}
+p{margin:0;color:var(--muted)}
+h2{font:700 18px/1.3 Georgia,serif;color:var(--navy);margin:8px 0 0}
+.list{display:grid;gap:10px}
+a.t{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px}
+a.t:hover,a.t:focus-visible{border-color:var(--teal);outline:none}
+a.t b{font-size:17px}
+a.t small{grid-column:1;color:var(--muted)}
+a.t span{grid-row:1/3;grid-column:2;font:700 13px ui-monospace,Consolas,monospace;color:var(--teal);background:var(--soft);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.note{background:var(--paper);border-left:4px solid var(--teal);border-radius:8px;padding:12px 14px;color:var(--ink)}
+footer{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+a.t.big{border-color:var(--teal);border-width:2px}
+.lockl{margin:0;padding:0;list-style:none;background:var(--paper);border:1.5px solid var(--line);border-radius:10px}
+.lockl li{display:flex;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--line)}.lockl li:first-child{border-top:0}
+.lockl span{color:var(--muted);text-align:right;flex:none}
+.pay{background:var(--paper);border:2px solid var(--teal);border-radius:10px;padding:18px 16px;display:grid;gap:16px;scroll-margin-top:12px}
+.pay .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.pay .sum b{font:700 32px/1.1 Georgia,serif;color:var(--navy)}.pay .sum span{color:var(--muted)}
+.year{background:var(--soft);border-radius:8px;padding:14px;display:grid;gap:6px}.year p{color:var(--ink)}.year strong{color:var(--teal)}
+.qr{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:12px}.qr img{display:block;border-radius:10px;border:1px solid var(--line);background:#fff}.qr div{flex:1 1 200px;display:grid;gap:8px;justify-items:start}
+.qr a{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:8px;font-weight:700;text-decoration:none;background:var(--navy);color:var(--paper)}
+.pay ol{margin:0;padding-left:22px;display:grid;gap:14px}.pay li::marker{font-weight:700;color:var(--teal)}
+.num{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}.num strong{font-size:22px;letter-spacing:.02em;white-space:nowrap}
+.num button{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--navy);background:none;color:var(--navy);cursor:pointer}
+.pay :focus-visible{outline:3px solid var(--teal);outline-offset:2px}.pay small{color:var(--muted);font-size:14px}
+.go{display:flex;flex-wrap:wrap;gap:10px}.go a{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:8px;font-weight:700;text-decoration:none;border:1.5px solid var(--navy);color:var(--navy)}.go a.p{background:var(--navy);color:var(--paper)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<header><a href="./" style="color:var(--teal)">← На главную</a><h1>Гостевой вход</h1></header>
+<p class="note">Регистрация не нужна. Гостю открыта одна полная 3D-модель, остальные материалы открываются после оплаты. <a href="#oplata" style="color:var(--teal);font-weight:700">Стоимость и способ оплаты</a></p>
+<h2>Открыто для гостя</h2>
+<div class="list">
+ <a class="t big" href="liver-3d.html"><b>Сегменты печени: 3D-модель</b><small>сегменты по Куино, границы и сосуды с подписями и ориентирами на УЗИ</small><span>открыть</span></a>
+ <a class="t" href="about.html"><b>Об авторе и материалах</b><small>кто составил курс, откуда вопросы и эхограммы</small><span>о курсе</span></a>
+</div>
+<h2 id="oplata" style="scroll-margin-top:12px">Полный доступ: оплата</h2>
+<section class="pay">
+ <div class="sum"><b>1000 сом</b><span>за 30 дней доступа ко всем материалам</span></div>
+ <div class="sum"><b>2700 сом</b><span>за 3 месяца при оплате сразу, скидка 300 сом</span></div>
+ <div class="year"><div class="sum"><b>10 000 сом</b><span>за 1 год при оплате сразу</span></div><p><strong>Скидка 2000 сом:</strong> 12 месяцев по 1000 сом стоили бы <s>12 000 сом</s>.</p></div>
+ <ol>
+  <li><b>Переведите через MBank 1000 сом (30 дней), 2700 сом (3 месяца) или 10 000 сом (1 год)</b> по QR-коду или номеру телефона. Получатель: Нургалы Ж. Сумму введите сами.
+   <div class="num"><strong id="mb">777 228 228</strong><button type="button" id="cp">Скопировать номер</button></div>
+   <div class="qr"><img src="img/guest/mbank-qr.png" width="220" height="220" alt="QR-код MBank для оплаты: Нургалы Ж, +996 777 228 228"><div><a href="https://pay.payqr.kg/qr/#00020101021132440012c2c.mbank.kg01020210129967772282281302125204999953034175910Nurgaly%20Zh6304cb2c" target="_blank" rel="noopener">Оплатить с этого телефона</a><small>С компьютера: отсканируйте код в приложении банка. С телефона: нажмите кнопку или переведите по номеру.</small></div></div></li>
+  <li><b>Отправьте чек и своё ФИО в WhatsApp</b> на номер <span style="white-space:nowrap">+996 777 228 228</span>.
+   <div class="go" style="margin-top:8px"><a class="p" href="https://wa.me/996777228228?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9E%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D1%8F%D1%8E%20%D1%87%D0%B5%D0%BA%20%D0%BE%D0%B1%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D0%B5%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%B0%20%D0%BA%20%D0%90%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D0%B8%20%D0%A3%D0%97%D0%98.%20%D0%9C%D0%BE%D1%91%20%D0%A4%D0%98%D0%9E%3A%20" target="_blank" rel="noopener">Написать в WhatsApp</a></div></li>
+  <li><b>Получите логин и код</b> в ответном сообщении и <a href="account.html" style="color:var(--teal)">войдите в Академию</a>.<br><small>Преподаватель проверяет оплату вручную, поэтому доступ открывается не мгновенно.</small></li>
+ </ol>
+ <p><b style="color:var(--ink)">Один аккаунт — одно устройство.</b> При входе на другом телефоне или компьютере на прежнем выполняется выход.</p>
+ <p><b style="color:var(--ink)">Оплата не возвращается,</b> кроме случаев, предусмотренных законодательством Кыргызской Республики. Перед оплатой посмотрите <a href="liver-3d.html" style="color:var(--teal)">бесплатную 3D-модель</a> и список материалов ниже.</p>
+</section>
+<h2>Что входит в доступ</h2>
+<ul class="lockl" id="list">
+ <li><b>3D-модели: жёлчный пузырь, поджелудочная железа, селезёнка, молочная железа</b><span>4</span></li>
+ <li><b>Руководства по темам курса</b><span>20</span></li>
+</ul>
+<div class="go"><a class="p" href="#oplata">Как оплатить</a><a href="account.html">У меня есть логин</a></div>
+<footer>Жумагулов Н.М. · АДЦ «Сономедплюс», г. Ош</footer>
+</div>
+<script>
+document.getElementById("cp").onclick = function () {
+  var b = this, done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Скопировать номер"; }, 2500); };
+  var pick = function () { var r = document.createRange(); r.selectNodeContents(document.getElementById("mb")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); done("Номер выделен"); };
+  if (navigator.clipboard) navigator.clipboard.writeText("777228228").then(function () { done("Скопировано"); }, pick); else pick();
+};
+// Разделы и число вопросов — из каталога, чтобы список не устаревал
+fetch("data/catalog.json").then(function (r) { return r.json(); }).then(function (c) {
+  var ul = document.getElementById("list"), n = function (k, a, b, d) { var x = k % 100, y = k % 10; return k + " " + (x > 10 && x < 15 ? d : y === 1 ? a : y > 1 && y < 5 ? b : d); };
+  c.forEach(function (s) {
+    var li = document.createElement("li"), b = document.createElement("b"), t = document.createElement("span");
+    b.textContent = "Тесты: " + s.section.charAt(0).toLowerCase() + s.section.slice(1);
+    t.textContent = n(s.tests.reduce(function (a, x) { return a + x.n; }, 0), "вопрос", "вопроса", "вопросов");
+    li.appendChild(b); li.appendChild(t); ul.appendChild(li);
+  });
+}).catch(function () {});
+</script>
+<script src="offline.js"></script>
+</body>
+</html>

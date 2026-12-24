@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ru" class="locked">
+<script>
+// без ожидания сети: если на устройстве есть вход и подтверждённый профиль — сразу показать тесты
+try { var pr = JSON.parse(localStorage.getItem("acad-profile") || "null");
+  if (localStorage.getItem("acad-auth") && pr && pr.status === "active" && !(pr.access_until && Date.parse(pr.access_until) <= Date.now())) { document.documentElement.classList.remove("locked"); if (pr.role === "teacher") document.documentElement.classList.add("teacher"); } } catch (e) {}
+</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Академия УЗИ</title>
+<style>
+:root{--bg:#f3f6f7;--paper:#fff;--ink:#18232f;--muted:#5b6b78;--line:#d5e0e3;--navy:#1f3864;--teal:#007a7a;--soft:#e2f1f1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1519;--paper:#172027;--ink:#e5edf0;--muted:#9db0ba;--line:#2b3a43;--navy:#9cb6e6;--teal:#4cc3c3;--soft:#16302f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans","Segoe UI",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px;display:grid;gap:18px}
+.eyebrow{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(26px,5vw,36px)/1.15 Georgia,"Times New Roman",serif;color:var(--navy);margin:6px 0 0}
+p{margin:0;color:var(--muted)}
+h2{font:700 18px/1.3 Georgia,serif;color:var(--navy);margin:8px 0 0}
+.list{display:grid;gap:10px}
+a.t{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px}
+a.t:hover,a.t:focus-visible{border-color:var(--teal);outline:none}
+a.t b{font-size:17px}
+a.t small{grid-column:1;color:var(--muted)}
+a.t span{grid-row:1/3;grid-column:2;font:700 13px ui-monospace,Consolas,monospace;color:var(--teal);background:var(--soft);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.note{background:var(--paper);border-left:4px solid var(--teal);border-radius:8px;padding:12px 14px;color:var(--ink)}
+footer{font-size:13px;color:var(--muted)}
+.install{background:var(--paper);border:1.5px solid var(--teal);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.install b{color:var(--navy)}
+.install .btn{font:inherit;font-weight:700;border-radius:8px;padding:10px 16px;cursor:pointer;border:0;background:var(--navy);color:var(--paper);justify-self:start}
+#push .btn:not(.primary){background:none;color:var(--navy);border:1.5px solid var(--navy)}
+#push .err{color:#b3261e;font-weight:700}
+.install ol{margin:0;padding-left:20px;color:var(--ink)}
+[hidden]{display:none!important}
+/* без входа тесты на главной скрыты (сами страницы тестов тоже закрыты входом) */
+html.locked h2:has(+ .list a[href^="quiz.html"]),html.locked h2:has(+ .list a[href^="guess.html"]),
+html.locked .list:has(a[href^="quiz.html"]),html.locked .list:has(a[href^="guess.html"]),
+html.locked a[href="plan.html"],html.locked a[href="guides.html"],html.locked #srs{display:none!important}
+html:not(.teacher) h2:has(+ .list a[href="teacher.html"]),html:not(.teacher) .list:has(a[href="teacher.html"]){display:none!important}
+html:not(.locked) #gatenote,html:not(.locked) #trial{display:none}
+/* поиск и выбор раздела */
+#find{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}
+#find input,#find select{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+#find :focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+html.locked #find{display:none}
+.wrap.filtering>a.t,.wrap.filtering>.note,.wrap.filtering>.install{display:none!important}
+html.locked .note:not(#gatenote){display:none}
+</style>
+<script>
+// Кнопка установки: Chrome присылает событие один раз и рано — ловим его до загрузки страницы
+window.__installEvt = null;
+addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__installEvt = e; if (window.__installShow) window.__installShow(); });
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div class="wrap">
+<header><span class="eyebrow">Первичная специализация · УЗ-диагностика</span><h1>Академия УЗИ</h1></header>
+<div id="find" role="search">
+ <input id="fq" type="search" placeholder="Поиск теста" aria-label="Поиск теста" autocomplete="off">
+ <select id="fs" aria-label="Раздел"><option value="">Все разделы</option></select>
+</div>
+<p id="fnone" role="status" hidden>Ничего не найдено. Попробуйте другое слово или выберите «Все разделы». Методички — в разделе <a href="guides.html">«Руководства»</a>.</p>
+<section class="install" id="install" hidden aria-live="polite">
+ <b>Установить «Академию УЗИ» на телефон</b>
+ <p id="inst-text"></p>
+ <button class="btn" id="inst-btn" type="button" hidden>Установить</button>
+ <ol id="inst-steps" hidden></ol>
+</section>
+<p class="note" id="gatenote"><b>Тесты и руководства доступны после входа.</b> Войдите по логину и коду от преподавателя или зарегистрируйтесь по почте — после подтверждения преподавателем откроются тесты, руководства, повторение и ваш план.</p>
+<a class="t" id="trial" href="guest.html"><b>Войти как гость</b><small>3D-модель печени без регистрации, содержание курса, стоимость и оплата</small><span>гость</span></a>
+<a class="t" id="acc" href="account.html"><b id="acc-t">Личный кабинет</b><small id="acc-s">вход и регистрация — история результатов на любом устройстве</small><span id="acc-n">войти</span></a>
+<section class="install" id="push" data-view="card" hidden></section>
+<a class="t" href="plan.html"><b>Мой план</b><small>слабые темы, что пройти дальше, что пора проверить повторно</small><span>план</span></a>
+<a class="t" id="srs" href="quiz.html?srs=1" hidden><b>Повторение по расписанию</b><small id="srs-sub"></small><span id="srs-n"></span></a>
+<p class="note">Откройте нужный тест в браузере (Chrome, Safari). Введите ФИО полностью — после завершения результат автоматически уходит преподавателю.</p>
+<a class="t" href="guides.html"><b>Руководства</b><small>методички и лекции по темам курса — PDF</small><span>21 рук.</span></a>
+
+<h2>Вводный блок</h2>
+<div class="list">
+ <a class="t" href="quiz.html?t=entry"><b>Входной тест</b><small>физика УЗ и анатомия органов брюшной полости</small><span>20 вопр.</span></a>
+ <a class="t" href="quiz.html?t=physics-20"><b>Физика ультразвука</b><small>базовый уровень</small><span>20 вопр.</span></a>
+ <a class="t" href="quiz.html?t=physics-30"><b>Физика ультразвука — задачи на понимание</b><small>логические задачи</small><span>30 вопр.</span></a>
+</div>
+
+<h2>Органы брюшной полости</h2>
+<div class="list">
+ <a class="t" href="quiz.html?t=liver-anatomy"><b>УЗИ печени. Часть 1</b><small>анатомия и техника сканирования</small><span>30 вопр.</span></a>
+ <a class="t" href="liver-3d.html"><b>Сегменты печени: 3D-модель</b><small>сегменты по Куино, границы и сосуды с подписями и ориентирами на УЗИ</small><span>3D</span></a>
+ <a class="t" href="quiz.html?t=liver"><b>Диффузные и очаговые заболевания печени</b><small>по руководству v2.0</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=gallbladder"><b>Желчный пузырь и протоки</b><small>клинические задачи</small><span>20 вопр.</span></a>
+ <a class="t" href="organs-3d.html?o=gallbladder"><b>Жёлчный пузырь и протоки: 3D-модель</b><small>части пузыря, протоки, треугольник Кало, сосуды ворот печени</small><span>3D</span></a>
+ <a class="t" href="quiz.html?t=pancreas"><b>УЗИ поджелудочной железы</b><small></small><span>30 вопр.</span></a>
+ <a class="t" href="organs-3d.html?o=pancreas"><b>Поджелудочная железа: 3D-модель</b><small>отделы, протоки и сосуды-ориентиры с нормами и подсказками для УЗИ</small><span>3D</span></a>
+ <a class="t" href="quiz.html?t=spleen"><b>УЗИ селезёнки</b><small></small><span>30 вопр.</span></a>
+ <a class="t" href="organs-3d.html?o=spleen"><b>Селезёнка: 3D-модель</b><small>поверхности, края, ворота и соседние органы</small><span>3D</span></a>
+</div>
+
+<h2>Мочевыделительная система</h2>
+<div class="list">
+ <a class="t" href="quiz.html?t=kidney"><b>УЗИ почек</b><small>методика, норма, кисты, камни, обструкция</small><span>30 вопр.</span></a>
+ <a class="t" href="guess.html?t=kidney-quiz"><b>Квиз: УЗИ почек</b><small>на время: анатомия, варианты нормы, аномалии, кисты, ловушки</small><span>15 вопр.</span></a>
+ <a class="t" href="guess.html?t=ureter-quiz"><b>Квиз: мочеточники и мочевой пузырь</b><small>на время: баллы за правильность и скорость</small><span>20 вопр.</span></a>
+ <a class="t" href="quiz.html?t=ureter-bladder"><b>УЗИ мочеточников и мочевого пузыря</b><small>клинические ситуации</small><span>30 вопр.</span></a>
+ <a class="t" href="guess.html?t=kidney-guess"><b>Угадай снимок: почки</b><small>на время: 7 модулей — норма, аномалии, кисты, гидронефроз и МКБ, воспаление, паренхима, опухоли</small><span>40 снимк.</span></a>
+ <a class="t" href="guess.html?t=uro-guess"><b>Угадай снимок: мочевой пузырь и мочеточники</b><small>на время: уретероцеле, камни, ДГПЖ, дивертикулы, опухоли</small><span>11 снимк.</span></a>
+ <a class="t" href="quiz.html?t=kidney-ums"><b>УЗИ почек, мочеточников и мочевого пузыря — итоговый</b><small>по лекции; 16 вопросов по эхограммам</small><span>50 вопр.</span></a>
+</div>
+<h2>Предстательная железа</h2>
+<div class="list">
+ <a class="t" href="quiz.html?t=prostate"><b>УЗИ предстательной железы</b><small>методика и измерения, ДГПЖ, простатит и абсцесс, кисты, рак, плотность ПСА, семенные пузырьки; 7 вопросов по эхограммам</small><span>30 вопр.</span></a>
+</div>
+<h2>Мошонка</h2>
+<div class="list">
+ <a class="t" href="quiz.html?t=scrotum"><b>УЗИ органов мошонки</b><small>методика и норма, крипторхизм, острая мошонка, варикоцеле, гидроцеле, опухоли, микролитиаз, травма; 7 вопросов по эхограммам</small><span>30 вопр.</span></a>
+</div>
+<h2>Гинекология</h2>
+<div class="list">
+ <a class="t" href="guess.html?t=uterus-quiz"><b>Квиз: матка и придатки</b><small>на время: баллы за правильность и скорость</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=uterus-adnexa"><b>УЗИ матки и придатков</b><small>MUSA, IETA, IOTA, ниша рубца, внематочная беременность, эндометриоз</small><span>40 вопр.</span></a>
+ <a class="t" href="guess.html?t=gyn-guess"><b>Угадай снимок: гинекология</b><small>на время: матка, эндометрий и шейка, яичники, трубы и неотложные состояния</small><span>32 снимк.</span></a>
+ <a class="t" href="consensus.html"><b>Шпаргалка: IOTA, O-RADS, IETA, MUSA, FIGO</b><small>B- и M-признаки, категории O-RADS, типы миом; карточки для повторения</small><span>19 карт.</span></a>
+</div>
+<h2>Акушерство</h2>
+<div class="list">
+ <a class="t" href="guess.html?t=early-quiz"><b>Квиз: УЗИ в ранние сроки беременности</b><small>на время: баллы за правильность и скорость</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=early-pregnancy"><b>УЗИ при малом сроке беременности</b><small>до 11 недель: КТР, хориальность, неразвивающаяся и эктопическая беременность (ISUOG)</small><span>30 вопр.</span></a>
+ <a class="t" href="guess.html?t=screening-11-14-quiz"><b>Квиз: первый скрининг 11–14 недель</b><small>на время: по главам 1–3 Алтынник, Медведева с поправками FMF и ISUOG</small><span>20 вопр.</span></a>
+ <a class="t" href="quiz.html?t=first-trimester"><b>УЗИ в 11–14 недель: первый скрининг</b><small>КТР, ТВП, анатомия, маркеры, комбинированный скрининг, преэклампсия (ISUOG 2023)</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=screening-2-trimester"><b>УЗИ-скрининг II триместра</b><small>биометрия, мозг и лицо, кардиоскрининг, мягкие маркеры (SMFM), плацента, шейка (ISUOG 2022/2023); 6 вопросов по эхограммам</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=doppler"><b>Допплерометрия маточных артерий и сосудов плода</b><small>методика, маточные артерии, артерия пуповины, СМА и ЦПО, анемия, венозный проток, ЗРП (Delphi), двойня; 8 вопросов по допплерограммам</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=fetal-spine"><b>Позвоночник плода во II триместре</b><small>норма в трёх плоскостях, spina bifida и Киари II, MOMS, закрытые дизрафии, полупозвонок, тератома; 10 вопросов по эхограммам</small><span>30 вопр.</span></a>
+ <a class="t" href="guess.html?t=fetal-spine-quiz"><b>Квиз: позвоночник плода</b><small>на время: ориентиры и оссификация, Киари II, профилактика ДНТ, тератома</small><span>15 вопр.</span></a>
+ <a class="t" href="quiz.html?t=fetal-thorax"><b>Органы грудной клетки плода во II триместре</b><small>ось сердца и биометрия, диафрагмальная грыжа и O/E LHR, ВКПМ и CVR, секвестрация, CHAOS, гидроторакс</small><span>30 вопр.</span></a>
+ <a class="t" href="guess.html?t=screening-2-guess"><b>Угадай снимок: скрининг II триместра</b><small>на время: 30 эхограмм — нормальные срезы и пороки развития, мягкие маркеры</small><span>30 снимк.</span></a>
+ <a class="t" href="guess.html?t=brain-guess"><b>Угадай снимок: головной мозг плода</b><small>на время: 30 эхограмм — нормальные срезы и пороки ЦНС (ISUOG)</small><span>30 снимк.</span></a>
+ <a class="t" href="guess.html?t=face-guess"><b>Угадай снимок: лицо плода</b><small>на время: 30 эхограмм — срезы лица, расщелины, микрогнатия, пороки глаз</small><span>30 снимк.</span></a>
+ <a class="t" href="quiz.html?t=cns-face-spine"><b>Итоговый: мозг, лицо и позвоночник плода</b><small>II триместр: срезы ISUOG, вентрикуломегалия, ЗЧЯ, расщелины, микрогнатия, spina bifida, тератома; 18 вопросов по эхограммам</small><span>50 вопр.</span></a>
+ <a class="t" href="quiz.html?t=fetal-heart"><b>Сердце и аорта плода</b><small>кардиоскрининг ISUOG, 3VT, коарктация, HLHS, тетрада Фалло, ТМА, АВСД; допплер: ПА, ЦПО, венозный проток, MCA-PSV, артериальный проток; тактика</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=fetal-heart-basic"><b>Сердце плода: анатомия, пороки, ритм</b><small>базовый уровень по атласу Дубиле: четырёхкамерный срез, гипоплазия желудочков, Эбштейн, ДМЖП, АВСД, Фалло, ЧСС и АВ-блокада</small><span>20 вопр.</span></a>
+ <a class="t" href="quiz.html?t=fetal-heart-pathology"><b>Пороки, опухоли и аритмии сердца плода</b><small>II триместр: ДОМС, корригированная ТМА, гетеротаксия, отсутствие клапана ЛА, левая ВПВ, ARSA; рабдомиома, тератома, фиброма; блокированная бигеминия, НЖТ, АВ-блокады, удлинённый QT</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=fetal-abdomen"><b>Органы брюшной полости плода во II триместре</b><small>ОЖ и ситус, омфалоцеле и гастрошизис, «двойной пузырь», гиперэхогенный кишечник (SMFM), UTD 2014, агенезия и кистозные почки, LUTO, водянка; 8 вопросов по эхограммам</small><span>30 вопр.</span></a>
+ <a class="t" href="quiz.html?t=screening-2-final"><b>Итоговый: скрининг II триместра</b><small>30 клинических задач по всем разделам: датирование и двойни, ЦНС, лицо, позвоночник, грудная клетка, сердце, живот, почки, скелет, синдромы, мягкие маркеры, плацента, воды, шейка, допплер</small><span>30 вопр.</span></a>
+</div>
+<h2>Молочная железа</h2>
+<div class="list">
+ <a class="t" href="breast-3d.html"><b>Молочная железа: 3D-модель</b><small>слои, протоки, лимфоузлы, датчик с синхронной схемой УЗ-среза, учебные очаги и самопроверка</small><span>3D</span></a>
+ <a class="t" href="quiz.html?t=breast"><b>УЗИ молочной железы</b><small>методика и локализация, лексикон и категории BI-RADS, эластография, доброкачественные образования, рак, мастит и абсцесс; 5 вопросов по эхограммам</small><span>20 вопр.</span></a>
+ <a class="t" href="cases.html?t=breast-birads-cases"><b>Ситуационные задачи: категории BI-RADS</b><small>10 клинических ситуаций вперемешку: ответ пишете сами, затем сверяете с эталоном и оцениваете себя</small><span>10 задач</span></a>
+</div>
+
+<h2>Щитовидная железа и шея</h2>
+<div class="list">
+ <a class="t" href="quiz.html?t=thyroid-lymph"><b>УЗИ щитовидной железы и лимфоузлов шеи</b><small>методика, TI-RADS, диффузные заболевания, узлы и рак; уровни и классификация лимфоузлов, норма и патология, метастазы, лимфомы</small><span>40 вопр.</span></a>
+</div>
+<h2>Обратная связь</h2>
+<div class="list">
+ <a class="t" href="about.html"><b>Об авторе и материалах</b><small>кто составил курс, откуда вопросы и эхограммы, рецензирование</small><span>о курсе</span></a>
+ <a class="t" href="anketa.html"><b>Анонимная анкета курсанта</b><small>оценка обучения, замечания и предложения — без ФИО</small><span>5–7 мин</span></a>
+</div>
+<h2>Для преподавателя</h2>
+<div class="list">
+ <a class="t" href="teacher.html"><b>Кабинет преподавателя</b><small>группы, коды для входа, заявки, сводка по результатам и частым ошибкам</small><span>вход</span></a>
+ <a class="t" href="exam-builder.html"><b>Собрать экзамен</b><small>случайный вариант для каждого курсанта из выбранных разделов — ссылка для группы</small><span>конструктор</span></a>
+</div>
+<footer>Жумагулов Н.М. · АДЦ «Сономедплюс», г. Ош</footer>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("install"), text = document.getElementById("inst-text"),
+      btn = document.getElementById("inst-btn"), steps = document.getElementById("inst-steps");
+  var ua = navigator.userAgent || "";
+  var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) return;                                         // уже открыто как приложение
+  var inApp = /Telegram|WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\/|wv\)/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function list(items) { steps.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join(""); steps.hidden = false; }
+  function show() {
+    box.hidden = false;
+    if (window.__installEvt) {
+      text.textContent = "Приложение откроется отдельной иконкой и будет работать без интернета.";
+      btn.hidden = false; steps.hidden = true;
+    } else if (inApp) {
+      text.textContent = "Страница открыта внутри Telegram / WhatsApp / Instagram — оттуда установить нельзя.";
+      list(["Нажмите ⋮ (или «…») вверху справа.", "Выберите «Открыть в браузере» (Chrome или Safari).", "В браузере вернитесь сюда — появится кнопка установки."]);
+    } else if (ios) {
+      text.textContent = "На iPhone и iPad кнопки «Установить» нет — приложение добавляется через Safari:";
+      list(["Откройте эту страницу в Safari.", "Нажмите «Поделиться» (квадрат со стрелкой вверх).", "Выберите «На экран „Домой“» и нажмите «Добавить»."]);
+    } else {
+      text.textContent = "Если кнопка не появилась, установите через меню браузера:";
+      list(["Chrome: ⋮ вверху справа → «Установить приложение» или «Добавить на гл. экран».",
+            "Если пункта нет — подождите несколько секунд после загрузки страницы и откройте меню снова.",
+            "Если вы уже устанавливали «Академию УЗИ», ищите её иконку среди приложений."]);
+    }
+  }
+  window.__installShow = show;
+  btn.onclick = function () {
+    var e = window.__installEvt; if (!e) return;
+    e.prompt(); e.userChoice.then(function (r) { window.__installEvt = null; if (r.outcome === "accepted") box.hidden = true; else show(); });
+  };
+  addEventListener("appinstalled", function () { box.hidden = true; });
+  // даём Chrome пару секунд прислать событие, затем показываем подсказку для своего случая
+  if (window.__installEvt) show(); else setTimeout(show, 2500);
+})();
+</script>
+<script src="engine/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="engine/account.js"></script>
+<script src="engine/vendor/ts-fsrs-5.4.1.umd.js"></script>
+<script src="engine/srs.js"></script>
+<script>
+(function () {
+  if (!window.AcadSRS || !AcadSRS.ok) return;
+  var st = AcadSRS.stats(); if (!st.total) return;                 // ещё нет ни одной ошибки — карточку не показываем
+  var a = document.getElementById("srs"); a.hidden = false;
+  document.getElementById("srs-n").textContent = st.dueToday ? "сегодня " + st.dueToday : "готово";
+  document.getElementById("srs-sub").textContent = st.dueToday
+    ? "вопросы, в которых вы ошибались, — пора повторить"
+    : "на сегодня всё повторено" + (st.next ? "; следующее — " + AcadSRS.fmtDate(st.next) : "") + " · запомнено " + st.learned + " из " + st.total;
+})();
+</script>
+<script>
+(function () {
+  var A = window.AcadAccount; if (!A || !A.ready) return;
+  function show(p) {
+    var root = document.documentElement;
+    var exp = !!(p && p.access_until && Date.parse(p.access_until) <= Date.now());
+    root.classList.toggle("locked", !(p && p.status === "active" && !exp));
+    root.classList.toggle("teacher", !!(p && p.role === "teacher" && p.status === "active"));
+    if (!p) return;
+    document.getElementById("acc-t").textContent = p.full_name || "Личный кабинет";
+    document.getElementById("acc-s").textContent = exp ? "срок доступа истёк — обратитесь к преподавателю" : p.status === "pending" ? "ожидает подтверждения преподавателем" : p.status === "blocked" ? "аккаунт отключён" : (p.role === "teacher" ? "преподаватель" : (p.group || "личный кабинет")) + " · результаты и повторение сохраняются";
+    document.getElementById("acc-n").textContent = "кабинет";
+  }
+  A.ready.then(show); A.onChange(show);
+})();
+</script>
+<script>
+// Поиск по тестам и выбор раздела: по названию, описанию и заголовку раздела; «ё» и «е» равны
+(function () {
+  var q = document.getElementById("fq"), s = document.getElementById("fs"), wrap = document.querySelector(".wrap");
+  var norm = function (t) { return t.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim(); };
+  // окончание не мешает: «почка», «почки», «молочная» находят «почек», «молочной»
+  var stem = function (w) { var t = w.replace(/(ами|ая|ой|ые|ий|ый|ую|ое|ых|ов|ев|ам|ы|и|а|я|е|у|о|ь)$/, ""); return t.length >= 3 ? t : w; };
+  var secs = [].slice.call(document.querySelectorAll("h2")).filter(function (h) { return h.nextElementSibling && h.nextElementSibling.classList.contains("list"); })
+    .map(function (h) { return { h: h, list: h.nextElementSibling, name: h.textContent.trim() }; });
+  secs.forEach(function (x, i) {
+    if (x.list.querySelector('a[href="teacher.html"]')) return;
+    var o = document.createElement("option"); o.value = i; o.textContent = x.name; s.appendChild(o);
+  });
+  function run() {
+    var words = norm(q.value).split(" ").filter(Boolean).map(stem), any = 0;
+    wrap.classList.toggle("filtering", !!(words.length || s.value !== ""));
+    secs.forEach(function (x, i) {
+      var n = 0;
+      [].forEach.call(x.list.querySelectorAll("a.t"), function (a) {
+        var t = norm(x.name + " " + a.textContent).replace(/почек/g, "почек почки");
+        a.hidden = !((s.value === "" || +s.value === i) && words.every(function (w) { return t.indexOf(w) >= 0; }));
+        if (!a.hidden) n++;
+      });
+      x.h.hidden = x.list.hidden = !n;
+      if (n && getComputedStyle(x.list).display !== "none") any += n;
+    });
+    document.getElementById("fnone").hidden = any > 0;
+  }
+  q.addEventListener("input", run); s.addEventListener("change", run); addEventListener("pageshow", run);
+})();
+</script>
+<script src="engine/push.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>

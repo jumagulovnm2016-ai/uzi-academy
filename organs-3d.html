@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru" class="acad-locked"><head><meta charset="utf-8">
+<title>Жёлчный пузырь, поджелудочная, селезёнка 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d3a3f;--deep:#082b30;--line:#2b6167;--ink:#f3fbfa;--soft:#b5d3d3;--hot:#ffe08a;--paper:#082b30;--muted:#b5d3d3;--navy:#ffe08a;--teal:#7fd6d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head><body>
+<style>
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#1b5a60,#0d3a3f 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+h1{position:absolute;left:20px;top:14px;margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.05;font-weight:700;pointer-events:none}
+#hint{position:absolute;left:20px;top:clamp(42px,5vw,54px);margin:0;color:var(--soft);font-size:14px;pointer-events:none;max-width:calc(100% - 130px)}
+#hint[hidden]{display:none}
+#over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tag{position:absolute;left:0;top:0;max-width:240px;background:var(--ink);color:#0b2a2e;border-radius:8px;padding:7px 12px;font-weight:600;font-size:15px;line-height:1.25;pointer-events:none}
+.num{position:absolute;left:0;top:0;font-weight:700;font-size:17px;pointer-events:none;text-shadow:0 0 5px #000a,0 0 2px #000}
+#axes{position:absolute;right:12px;top:10px;width:104px;height:104px;pointer-events:none;font-size:13px}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar button,#bar label{background:#082b30d9}
+#bar button[aria-pressed=true]{background:var(--ink)}
+#views{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+#bar label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+input[type=range]{width:110px;accent-color:var(--hot)}
+#tag[hidden],.num[hidden]{display:none}
+aside{background:var(--deep);overflow-y:auto;padding:18px 20px 28px}
+aside h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+aside h3{font-size:15px;margin:22px 0 8px;color:var(--soft);font-weight:500}
+#info{min-height:310px}
+#info p{margin:0 0 10px}#info .sub{color:var(--soft)}
+#info dt{color:var(--hot);font-weight:600;font-size:14px;margin-top:10px}#info dd{margin:0}
+#segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#segs button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+i.dot{width:14px;height:14px;border-radius:4px;flex:none}
+#bnds,#vess{display:grid;gap:6px}#bnds button,#vess button{text-align:start;line-height:1.3}
+.note{font-size:13px;color:var(--soft);margin:22px 0 0}
+@media(max-width:860px){
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,59fr) minmax(0,41fr)}
+#axes{width:80px;height:80px;top:6px;right:6px}#info{min-height:0}
+#bar{left:8px;right:8px;bottom:8px;gap:6px}#bar,#views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr)}#views{grid-column:1/-1}#bar label{flex-direction:column;align-items:stretch;justify-content:center;gap:2px!important}#bar input{height:18px;margin:0}#tag{max-width:180px;font-size:14px;padding:5px 9px}#hint{max-width:calc(100% - 110px);font-size:13px;line-height:1.3}
+#views button,#bar>button{flex:none;font-size:14px;padding:4px 10px}#bar>button{padding:4px 8px}#bar label{font-size:13px;line-height:1.1;padding:0 8px;gap:6px}input[type=range]{width:100%;min-width:30px}
+aside{padding:14px 16px 24px}aside h2{font-size:20px}}
+#tabs{position:absolute;left:20px;top:56px;display:flex;gap:6px}
+#tabs button{background:#082b30d9}#tabs button[aria-pressed=true]{background:var(--ink)}
+#hint{top:108px}#title{max-width:calc(100% - 130px)}
+.num{background:#082b30c4;border-radius:6px;padding:1px 7px;font-size:14px;font-weight:600;white-space:nowrap;text-shadow:none}.num.ex{font-weight:400;font-size:13px}
+#segs{grid-template-columns:repeat(2,minmax(0,1fr))}#segs button,#vess button{display:flex;justify-content:flex-start;align-items:center;gap:9px;line-height:1.2;text-align:start}#segs button{font-size:15px;padding-inline:9px;gap:7px}
+#exl[hidden]{display:none}#back{margin:0 0 10px;color:var(--soft)}#back[hidden]{display:none}#info{min-height:0}#info .dot{width:14px;height:14px}
+@media(max-width:860px){#title{font-size:19px;max-width:calc(100% - 20px);left:12px;top:12px}#tabs{left:8px;right:8px;top:40px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:1 0 auto;font-size:14px;padding:4px 8px}#hint{left:12px;top:90px}#axes{top:88px;width:70px;height:70px}
+#bar{display:flex;flex-wrap:wrap}#views,#tools{flex:0 0 100%}#tools{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}#tools button{flex:none;font-size:14px;padding:4px 10px}#bar label{flex:0 0 120px}}
+@media(min-width:861px){#tools{display:contents}}
+.home{display:inline-block;padding:10px 0;margin:-10px 0 6px;color:var(--soft)}
+html.acad-locked body > *:not([role=dialog]){visibility:hidden}
+</style>
+<main>
+<section id="stage" aria-label="3D-модель">
+<canvas id="gl"></canvas><svg id="over" aria-hidden="true"><line id="lead" stroke="#f3fbfa" stroke-width="2"/><circle id="pin" r="5" fill="#ffe08a" stroke="#082b30" stroke-width="2"/></svg>
+<div id="nums"></div>
+<h1 id="title">Жёлчный пузырь и протоки</h1>
+<div id="tabs"><button data-o="gallbladder">Жёлчный пузырь</button><button data-o="pancreas">Поджелудочная</button><button data-o="spleen">Селезёнка</button></div>
+<p id="hint">Строим модель…</p>
+<svg id="axes" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
+<div id="tag" hidden></div>
+<div id="bar"><div id="views"></div><div id="tools">
+<button id="bXr" aria-pressed="false">Просветить</button><button id="bVes" aria-pressed="true">Сосуды</button><button id="bNb" aria-pressed="true">Соседи</button><button id="bBnd" aria-pressed="true">Границы</button><button id="bNum" aria-pressed="false">Все подписи</button>
+<label id="exl" for="ex">Раздвинуть<input id="ex" type="range" min="0" max="100" value="0"></label></div></div>
+</section>
+<aside id="panel"><a class="home" href="./">← К тестам</a><br><button id="back" hidden>Снять выделение</button>
+<div id="info" aria-live="polite"></div>
+<h3>Части</h3><div id="segs"></div>
+<h3>Границы</h3><div id="bnds"></div>
+<h3>Протоки, сосуды, соседи</h3><div id="vess"></div>
+<p class="note" id="note"></p></aside>
+</main>
+<!-- acad-gate -->
+<script src="engine/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="engine/account.js"></script>
+<script>
+// Академия УЗИ: страница доступна только вошедшему подтверждённому курсанту
+(function () { var A = window.AcadAccount;
+  if (!A || !A.gate) { document.body.style.visibility = "hidden"; return; }
+  A.gate().then(function (ok) { if (ok) document.documentElement.classList.remove("acad-locked"); }); })();
+</script>
+<script src="engine/vendor/three-0.160.0.min.js"></script>
+<script>
+"use strict";
+{
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k/4},smax=(a,b,k)=>-smin(-a,-b,k);
+const cap=(x,y,z,a,b,r)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],p=[x-a[0],y-a[1],z-a[2]];const t=Math.max(0,Math.min(1,(p[0]*d[0]+p[1]*d[1]+p[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2)));return Math.hypot(p[0]-d[0]*t,p[1]-d[1]*t,p[2]-d[2]*t)-r};
+const grad=(f,x,y,z)=>{const e=.04,a=f(x+e,y,z)-f(x-e,y,z),b=f(x,y+e,z)-f(x,y-e,z),c=f(x,y,z+e)-f(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l,l/(2*e)]};
+/* surface nets → массив треугольников, вершина = [x,y,z,nx,ny,nz] */
+function nets(f,lo,hi,h){
+ const N=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=N,F=new Float32Array(X*Y*Z),id=(i,j,k)=>i+X*(j+Y*k);
+ for(let k=0;k<Z;k++)for(let j=0;j<Y;j++)for(let i=0;i<X;i++)F[id(i,j,k)]=f(lo[0]+i*h,lo[1]+j*h,lo[2]+k*h);
+ const V=new Map(),vt=(i,j,k)=>{const q=id(i,j,k);let r=V.get(q);if(r)return r;let s=[0,0,0],n=0;
+  for(let a=0;a<8;a++)for(let b=0;b<3;b++)if(!(a>>b&1)){const c=a|1<<b,g=m=>F[id(i+(m&1),j+(m>>1&1),k+(m>>2&1))],A=g(a),B=g(c);if(A<0!==B<0){const t=A/(A-B),p=[a&1,a>>1&1,a>>2&1];p[b]+=t;s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];n++}}
+  let p=[lo[0]+(i+s[0]/n)*h,lo[1]+(j+s[1]/n)*h,lo[2]+(k+s[2]/n)*h],g;
+  for(let t=0;t<3;t++){g=grad(f,...p);const d=Math.max(-h,Math.min(h,f(...p)/Math.max(g[3],.3)))*.8;p=[p[0]-g[0]*d,p[1]-g[1]*d,p[2]-g[2]*d]}
+  g=grad(f,...p);r=[...p,g[0],g[1],g[2]];V.set(q,r);return r};
+ const T=[],st=[[1,0,0],[0,1,0],[0,0,1]];
+ for(let k=1;k<Z-1;k++)for(let j=1;j<Y-1;j++)for(let i=1;i<X-1;i++){const A=F[id(i,j,k)]<0;for(let a=0;a<3;a++){const s=st[a];if(A===F[id(i+s[0],j+s[1],k+s[2])]<0)continue;
+  const u=st[(a+1)%3],w=st[(a+2)%3],c=(m,n)=>vt(i-m*u[0]-n*w[0],j-m*u[1]-n*w[1],k-m*u[2]-n*w[2]);
+  const q=[c(0,0),c(1,0),c(1,1),c(0,1)];if(!A)q.reverse();T.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}}
+ return T}
+/* отсечение: оставить f<=0; edge — куда складывать отрезки среза */
+function clip(T,f,edge){const o=[];for(const t of T){const d=t.map(p=>f(p[0],p[1],p[2]));const n=(d[0]<=0)+(d[1]<=0)+(d[2]<=0);if(n===3){o.push(t);continue}if(!n)continue;
+ const P=[],E=[];for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],A=d[i],B=d[(i+1)%3];if(A<=0)P.push(a);if(A<=0!==B<=0){const s=A/(A-B),m=a.map((v,q)=>v+(b[q]-v)*s);P.push(m);E.push(m)}}
+ for(let i=2;i<P.length;i++)o.push([P[0],P[i-1],P[i]]);if(edge)edge.push(E)}return o}
+const geo=(T,flip=1)=>{const P=new Float32Array(T.length*9),N=new Float32Array(T.length*9);let q=0;
+ for(const t of T){const[a,b,c]=t,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  const o=((u[1]*v[2]-u[2]*v[1])*a[3]+(u[2]*v[0]-u[0]*v[2])*a[4]+(u[0]*v[1]-u[1]*v[0])*a[5])*flip;
+  for(const p of o<0?[a,c,b]:[a,b,c]){P[q]=p[0];P[q+1]=p[1];P[q+2]=p[2];N[q]=p[3]*flip;N[q+1]=p[4]*flip;N[q+2]=p[5]*flip;q+=3}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));return g};
+/* линия на поверхности из отрезков: трёхгранные призмы */
+function lineGeo(E,r){const T=[];for(const[a,b]of E){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d);if(l<.004)continue;const D=d.map(v=>v/l),h=Math.abs(D[1])<.8?[0,1,0]:[1,0,0];
+ let u=[D[1]*h[2]-D[2]*h[1],D[2]*h[0]-D[0]*h[2],D[0]*h[1]-D[1]*h[0]];const m=Math.hypot(...u);u=u.map(v=>v/m);const w=[D[1]*u[2]-D[2]*u[1],D[2]*u[0]-D[0]*u[2],D[0]*u[1]-D[1]*u[0]],K=6,e=r*.5;
+ const R=(p,i,s)=>{const c=Math.cos(i/K*6.2832),z=Math.sin(i/K*6.2832),n=u.map((v,q)=>v*c+w[q]*z);return[p[0]+n[0]*r+D[0]*e*s,p[1]+n[1]*r+D[1]*e*s,p[2]+n[2]*r+D[2]*e*s,...n]};
+ for(let i=0;i<K;i++){const A=R(a,i,-1),B=R(a,i+1,-1),C=R(b,i+1,1),F=R(b,i,1);T.push([A,B,C],[A,C,F])}}return geo(T)}
+
+
+/* Координаты в см: x — влево пациента, y — вверх, z — вперёд */
+const RED='#d8343c',BLU='#2f6fd6',VIO='#a04bdc',GRN='#2fa36a';
+const LV=(v,y,z)=>[v,y,z];
+/* локальная система селезёнки: X — к переднему (нижнему) полюсу, Y — к верхнему краю, Z — кнаружи */
+const SF=(()=>{const n=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const X=n([.3,-.68,.67]);let Z=[.95,.1,-.28];const d=dot(X,Z);Z=n(Z.map((v,i)=>v-d*X[i]));let Y=[Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]];if(Y[1]+Y[2]<0)Y=Y.map(v=>-v);
+ return{w:(a,b,c)=>[0,1,2].map(i=>X[i]*a+Y[i]*b+Z[i]*c),l:(x,y,z)=>[X,Y,Z].map(q=>q[0]*x+q[1]*y+q[2]*z)}})();
+const spl=(x,y,z)=>{const[a,b,c]=SF.l(x,y,z),rz=c>0?2.1:5,k=Math.hypot(a/5.6,b/3.7,c/rz),g=Math.hypot(a/31.4,b/13.7,c/(rz*rz));
+ const s=c-.06*a*a;return{a,b,c,E:g<1e-6?-2:k*(k-1)/g,G:4.4-Math.hypot(b-4,s+4.6),R:4.15-Math.hypot(b+3.9,s+4.4),C:2.9-Math.hypot(a-5.2,b+.2,c+3.6)}};
+
+const ORG={
+gallbladder:{t:'Жёлчный пузырь и протоки',tab:'Жёлчный пузырь',cen:[-.9,-1.6,0],half:[6.2,6.9],cam:'front',nb:true,ex:true,
+ intro:'Дно, тело, воронка и шейка пузыря, жёлчные протоки до большого сосочка, сосуды ворот печени.',
+ note:'Учебная схема: построена не по данным КТ или МРТ. Длина пузыря, ход пузырного протока и отхождение артерий у пациентов сильно различаются.',
+ parts:{
+ fun:{c:'#8fd16a',a:'Дно',n:'Дно',s:'Самая передняя и нижняя часть пузыря',r:[['Положение','Выступает к передней брюшной стенке у нижнего края печени.'],['На УЗИ','Мелкие камни ищите здесь при повороте на левый бок и сидя. Реверберации от передней стенки могут скрыть мелкую находку.'],['Вариант','Перегиб дна — «фригийский колпак», клинического значения обычно не имеет.']],e:[-.7,-1,.9],cam:'front'},
+ bod:{c:'#4db37a',a:'Тело',n:'Тело',s:'Лежит в ложе между IVb и V сегментами печени',r:[['Норма натощак','Длина пузыря 7–10 см, переднезадний диаметр до 3,5–4 см.'],['Стенка','До 3 мм. Измеряют только переднюю стенку на поперечном срезе тела, перпендикулярно лучу.'],['На УЗИ','Субкостальный или межрёберный доступ справа, натощак 8–12 часов.']],e:[-.5,-.2,.7],cam:'front'},
+ inf:{c:'#2b9c93',a:'Воронка',n:'Воронка (карман Хартмана)',s:'Расширение перед шейкой',r:[['Почему важна','Частое место фиксации камней.'],['На УЗИ','Проверяйте, смещается ли камень при повороте. Вклиненный камень неподвижен.'],['Осложнение','Камень здесь или в шейке может сдавить общий печёночный проток — синдром Мириззи.']],e:[-.6,.5,.4],cam:'right'},
+ nec:{c:'#2f7fa8',a:'Шейка',n:'Шейка',s:'Изогнута и переходит в пузырный проток',r:[['На УЗИ','Изгиб и складки дают боковую тень. Прежде чем писать о камне, выведите шейку в двух плоскостях.'],['Ориентир','От шейки к правой ветви воротной вены тянется эхогенная линия главной междолевой щели.']],e:[-.3,1.1,0],cam:'right'}},
+ bnd:{
+ A:{n:'Граница дна и тела',t:'Условная линия',r:[['Что это','Чёткой анатомической границы нет: дно — часть, обращённая к передней брюшной стенке.']],cam:'front'},
+ B:{n:'Граница тела и воронки',t:'Условная линия',r:[['Ориентир','Место, где пузырь начинает сужаться к шейке.']],cam:'right'},
+ C:{n:'Граница воронки и шейки',t:'Место изгиба',r:[['Ориентир','Перегиб и резкое сужение просвета.'],['На УЗИ','Самый частый участок, где камень пропускают. Осмотрите его отдельно.']],cam:'right'}},
+ ext:{
+ cyst:{n:'Пузырный проток',a:'Пузырный проток',c:'#7cc142',cat:'main',t:'Соединяет шейку с общим печёночным протоком',r:[['Диаметр','1–3 мм.'],['Особенность','Спиральная складка (клапан Гейстера) делает контур волнистым и затрудняет визуализацию.'],['Вариант','Уровень слияния и ход протока вариабельны.']],cam:'front',pin:[-.5,1.45,-.35]},
+ ihd:{n:'Правый и левый печёночные протоки',a:'Печёночные протоки',c:'#b9c23a',cat:'main',t:'Сливаются в воротах печени',r:[['Норма','Внутрипечёночные протоки меньше 2 мм и не шире 40% соседней ветви воротной вены.'],['На УЗИ','Расширение даёт картину параллельных трубок рядом с ветвями воротной вены.']],cam:'front',pin:[-1,3.9,-.5]},
+ chd:{n:'Общий печёночный проток',a:'ОПП',c:'#d0a92c',cat:'main',t:'От слияния долевых протоков до пузырного протока',r:[['Положение','Кпереди от воротной вены.'],['На УЗИ','Между протоком и воротной веной обычно видна правая печёночная артерия. Отличайте её от протока цветовым допплером.']],cam:'front',pin:[.32,1.2,-.55]},
+ cbd:{n:'Общий жёлчный проток (холедох)',a:'ОЖП',c:'#e0862f',cat:'main',t:'От пузырного протока до большого сосочка',r:[['Норма','До 6–7 мм по внутреннему просвету в проксимальной трети. После 60 лет ориентировочно +1 мм на каждые 10 лет, после холецистэктомии бывает до 8–10 мм.'],['Ход','Позади начальной части двенадцатиперстной кишки, затем в задне-латеральном отделе головки поджелудочной железы.'],['На УЗИ','Дистальный отдел часто закрыт газом. Помогают вода и поворот на бок.']],cam:'back',pin:[.3,-3.2,-1.55]},
+ pap:{n:'Большой сосочек (БДС)',a:'БДС',c:'#f2d9b0',cat:'main',t:'Общий выход холедоха и главного панкреатического протока',r:[['Почему важен','Камень или опухоль здесь расширяет оба протока сразу — признак «двух протоков».']],cam:'back',pin:[-1.6,-6,-1]},
+ tri:{n:'Треугольник Кало',a:'Тр. Кало',c:'#ffe08a',cat:'main',op:.55,t:'Гепатобилиарный треугольник',r:[['Границы','Пузырный проток, общий печёночный проток, нижняя поверхность печени.'],['Содержимое','Пузырная артерия, часто правая печёночная артерия, лимфоузел.'],['Терминология','У самого Кало верхней границей была пузырная артерия. Здесь показан современный вариант, которым пользуются хирурги.']],cam:'front',pin:[-.55,2.5,-.3]},
+ pv:{n:'Воротная вена',a:'Воротная вена',c:VIO,cat:'ves',t:'Самая задняя структура связки',r:[['«Голова Микки Мауса»','На поперечном срезе вена — голова, ОЖП и печёночная артерия — уши. Проток лежит латеральнее, артерия медиальнее.']],cam:'left',pin:[.9,-2.6,-1.4]},
+ ha:{n:'Печёночная артерия',a:'Печёночная артерия',c:RED,cat:'ves',t:'Собственная, правая и левая ветви',r:[['Ход','Правая ветвь чаще проходит между общим печёночным протоком и воротной веной.']],cam:'front',pin:[1.3,-1,0]},
+ ca:{n:'Пузырная артерия',a:'Пузырная артерия',c:'#ff6f61',cat:'ves',t:'Обычно ветвь правой печёночной артерии',r:[['Положение','Идёт через треугольник Кало к шейке. Варианты отхождения часты.']],cam:'front',pin:[-1,2.75,-.45]},
+ duo:{n:'Двенадцатиперстная кишка',a:'ДПК',c:'#f0a58f',cat:'nb',op:.6,t:'Охватывает конец холедоха',r:[['На УЗИ','Газ в кишке имитирует камень в пузыре: проверяйте перистальтику и смену положения тела.']],cam:'front',pin:[-2.2,-7.2,-.1]}}},
+
+pancreas:{t:'Поджелудочная железа',tab:'Поджелудочная',cen:[1.2,-.9,-.6],half:[9.4,6.4],cam:'front',nb:true,ex:true,
+ intro:'Крючковидный отросток, головка, перешеек, тело и хвост с протоками и сосудами, по которым железу находят на УЗИ.',
+ note:'Учебная схема: построена не по данным КТ или МРТ. Форма железы, ход протоков и артерий вариабельны.',
+ parts:{
+ hea:{c:'#e8a14a',a:'Головка',n:'Головка',s:'В подкове двенадцатиперстной кишки',r:[['Норма','Переднезадний размер до 30 мм (в отечественных источниках до 32). ГПП до 3 мм.'],['Границы','Сзади — нижняя полая вена, спереди и латерально — гастродуоденальная артерия.'],['На УЗИ','Измеряют правее верхней брыжеечной вены. В задне-латеральном отделе виден общий жёлчный проток.']],e:[-1,-.1,.4],cam:'front'},
+ unc:{c:'#d9684a',a:'Крючковидный отросток',n:'Крючковидный отросток',s:'Выступ головки влево, позади ВБВ',r:[['Положение','Верхняя брыжеечная вена лежит кпереди от отростка, верхняя брыжеечная артерия — левее вены.'],['На УЗИ','Один из слепых участков: ведите датчик каудальнее головки и ищите ткань позади ВБВ.']],e:[-.1,-1.1,-.4],cam:'bottom'},
+ nec:{c:'#f0cd63',a:'Перешеек',n:'Перешеек (шейка)',s:'Самая тонкая часть, перед слиянием вен',r:[['Ориентир','Сразу позади — слияние селезёночной и верхней брыжеечной вен, начало воротной вены.'],['На УЗИ','Продольный срез по ВБВ: перешеек лежит прямо перед веной.']],e:[-.1,.9,.8],cam:'front'},
+ bod:{c:'#c9b35c',a:'Тело',n:'Тело',s:'Перекинуто через аорту и позвоночник',r:[['Норма','Переднезадний размер до 25 мм, чаще 10–20. ГПП до 2 мм, у пожилых допустимо до 3 мм при ровных стенках.'],['Ориентир','Вдоль задней поверхности идёт селезёночная вена.'],['На УЗИ','Здесь стандартно измеряют ГПП. Окно — левая доля печени на глубоком вдохе.']],e:[.4,.6,.8],cam:'front'},
+ tai:{c:'#a98fd0',a:'Хвост',n:'Хвост',s:'Доходит до ворот селезёнки',r:[['Норма','Переднезадний размер до 30 мм (в отечественных источниках до 35). ГПП до 1 мм, обычно не виден.'],['На УЗИ','Обязателен транслиенальный доступ через межреберья слева. Если хвост не виден, так и пишут: «хвост не визуализируется».'],['Ловушка','Добавочная селезёнка в воротах может имитировать опухоль хвоста.']],e:[1.1,.4,-.3],cam:'left'}},
+ bnd:{
+ K:{n:'Граница головки и крючковидного отростка',t:'Условная линия',r:[['Ориентир','Отросток — часть головки, заходящая влево позади верхней брыжеечной вены.']],cam:'bottom'},
+ H:{n:'Граница головки и перешейка',t:'Правый край ВБВ',r:[['Ориентир','Правый край верхней брыжеечной и воротной вен, спереди — гастродуоденальная артерия.']],cam:'front'},
+ B:{n:'Граница перешейка и тела',t:'Левый край ВБВ',r:[['Ориентир','Левый край верхней брыжеечной вены.'],['В онкологии','По левому краю ВБВ отделяют опухоли головки от опухолей тела; перешеек относят к головке.']],cam:'front'},
+ T:{n:'Граница тела и хвоста',t:'Чёткого ориентира нет',r:[['На модели','Проведена посередине между перешейком и концом хвоста.'],['В онкологии','По классификации TNM границей считают левый край аорты, то есть заметно ближе к перешейку. Уточняйте, каким делением пользуетесь.']],cam:'front'}},
+ ext:{
+ wd:{n:'Главный панкреатический проток (ГПП)',a:'ГПП',c:'#f6f0d8',cat:'main',inside:1,t:'Проток Вирсунга',r:[['Норма','Головка до 3 мм, тело до 2 мм, хвост до 1 мм. Больше 3 мм — расширение, нужно искать причину.'],['Измерение','Внутренний просвет в теле, перпендикулярно протоку.'],['Ловушка','Селезёночная артерия и мышечный слой желудка похожи на проток. Проверьте цветовым допплером.']],cam:'front',pin:[2.2,1.15,1.3]},
+ sd:{n:'Добавочный проток',a:'Добавочный проток',c:'#d8e6a0',cat:'main',inside:1,t:'Проток Санторини',r:[['Ход','Открывается на малом сосочке, выше большого.'],['Вариант','При разделённой железе (pancreas divisum) это основной путь оттока от тела и хвоста.']],cam:'front',pin:[-4.4,-.3,.6]},
+ cbd:{n:'Общий жёлчный проток',a:'ОЖП',c:GRN,cat:'main',t:'Проходит в задне-латеральном отделе головки',r:[['Норма','До 6 мм, у пожилых и после холецистэктомии до 8–10 мм.'],['На УЗИ','На поперечном срезе головки — круглое анэхогенное сечение сзади и латерально.']],cam:'back',pin:[-3.1,3.6,-.8]},
+ sv:{n:'Селезёночная вена',a:'Селезёночная вена',c:BLU,cat:'ves',t:'Главный ориентир тела и хвоста',r:[['Ход','По задней поверхности тела и хвоста к слиянию с ВБВ.'],['На УЗИ','Выведите её в поперечном срезе: ткань сразу кпереди — тело железы.']],cam:'back',pin:[4,1.3,-1]},
+ smv:{n:'Верхняя брыжеечная и воротная вены',a:'ВБВ',c:VIO,cat:'ves',t:'Проходят позади перешейка',r:[['Положение','ВБВ лежит правее артерии и кпереди от крючковидного отростка.'],['Ловушка','Если вена левее артерии, подумайте о мальротации.']],cam:'front',pin:[-1.1,-5.6,.75]},
+ sma:{n:'Верхняя брыжеечная артерия',a:'ВБА',c:RED,cat:'ves',t:'От аорты позади тела',r:[['На УЗИ','Окружена эхогенным жировым ободком. Его сохранность говорит против инвазии вокруг артерии.']],cam:'left',pin:[.3,-6,.35]},
+ ao:{n:'Аорта и чревный ствол',a:'Аорта',c:'#b3262e',cat:'ves',t:'Позади тела железы',r:[['Ветви','Чревный ствол выше железы даёт селезёночную и общую печёночную артерии.'],['Селезёночная артерия','Идёт извито вдоль верхнего края железы.']],cam:'back',pin:[.7,5,-3.2]},
+ gda:{n:'Гастродуоденальная артерия',a:'ГДА',c:'#ff6f61',cat:'ves',t:'Передне-латеральный край головки',r:[['На УЗИ','Точка на передней поверхности головки. ОЖП — точка сзади. Вместе они очерчивают головку.']],cam:'front',pin:[-2.9,-.2,1.75]},
+ ivc:{n:'Нижняя полая вена',a:'НПВ',c:'#1d4f9e',cat:'ves',t:'Позади головки',r:[['Ориентир','Задняя граница головки на поперечном и продольном срезах.']],cam:'back',pin:[-2.6,-5,-2.6]},
+ duo:{n:'Двенадцатиперстная кишка',a:'ДПК',c:'#f0a58f',cat:'nb',op:.6,t:'Охватывает головку',r:[['На УЗИ','Стакан воды превращает кишку из помехи в ориентир: видны латеральный край головки и зона сосочка.']],cam:'front',pin:[-6.9,-3,.8]}}},
+
+spleen:{t:'Селезёнка',tab:'Селезёнка',cen:[-.9,0,0],half:[6.8,5.4],cam:'right',nb:false,ex:false,
+ vn:{front:'Спереди',right:'Со стороны ворот',left:'Снаружи',top:'Сверху',bottom:'Снизу',back:'Сзади'},
+ intro:'Поверхности, края и ворота. Цвет показывает, к какому органу обращён участок. Соседние органы включаются кнопкой «Соседи».',
+ note:'Учебная схема: построена не по данным КТ или МРТ. Форма селезёнки и число зазубрин вариабельны.',
+ parts:{
+ dia:{c:'#b5566f',a:'Диафрагмальная',n:'Диафрагмальная поверхность',s:'Выпуклая, прилежит к левому куполу диафрагмы',r:[['Проекция','IX–XI рёбра, длинная ось вдоль X ребра.'],['На УЗИ','Основной доступ — межрёберный корональный слева. Верхний отдел может закрывать лёгкое, просите задержать дыхание на спокойном вдохе.'],['Ловушка','Плевральный выпот легко принять за поддиафрагмальную жидкость.']],cam:'left'},
+ gas:{c:'#e39a5b',a:'Желудочная',n:'Желудочная поверхность',s:'Вогнутая, кпереди от ворот',r:[['Сосед','Дно и большая кривизна желудка.'],['Ловушка','Содержимое желудка имитирует абсцесс или кисту. Дайте воды и посмотрите в динамике.']],cam:'right'},
+ ren:{c:'#6f8fd6',a:'Почечная',n:'Почечная поверхность',s:'Позади ворот',r:[['Сосед','Левая почка и надпочечник.'],['На УЗИ','Между ними спленоренальный карман — одно из окон FAST. Здесь же сравнивают эхогенность селезёнки и почки.']],cam:'back'},
+ col:{c:'#63b38b',a:'Ободочная',n:'Ободочная поверхность',s:'Небольшой участок у нижнего полюса',r:[['Сосед','Селезёночный изгиб ободочной кишки.'],['Ловушка','Газ в кишке закрывает нижний полюс и занижает длину.']],cam:'right'},
+ hil:{c:'#f2d264',a:'Ворота',n:'Ворота селезёнки',s:'Вход артерии и выход вены',r:[['Норма','Селезёночная вена в воротах обычно не шире 8–9 мм.'],['Сосед','Хвост поджелудочной железы.'],['На УЗИ','Через ворота измеряют длину (до 12 см, у высоких мужчин до 13–14) и толщину (до 5 см). Здесь ищут коллатерали, лимфоузлы и добавочную селезёнку.']],cam:'right'}},
+ bnd:{
+ up:{n:'Передний (верхний) край',t:'Между диафрагмальной и желудочной поверхностями',r:[['Особенность','Острый, часто с зазубринами — следами дольчатого строения.'],['Ловушка','Расщелину с ровными краями без жидкости вокруг не принимайте за разрыв.']],cam:'front'},
+ lo:{n:'Задний (нижний) край',t:'Между диафрагмальной и почечной поверхностями',r:[['Особенность','Более тупой и ровный, обращён к левой почке.']],cam:'back'},
+ mid:{n:'Промежуточный край',t:'Между желудочной и почечной поверхностями',r:[['Особенность','Гребень на висцеральной поверхности. Ворота лежат рядом, на желудочной стороне.']],cam:'right'},
+ co:{n:'Граница ободочной поверхности',t:'У нижнего полюса',r:[['Особенность','Отделяет участок, прилежащий к толстой кишке. Выраженность сильно варьирует.']],cam:'right'},
+ hi:{n:'Граница ворот',t:'Вокруг сосудистой ножки',r:[['Особенность','По краям ворот прикрепляются желудочно-селезёночная и селезёночно-почечная связки, поэтому брюшины в самих воротах нет.']],cam:'right'}},
+ ext:{
+ pu:{n:'Верхний полюс',a:'Верхний полюс',c:'#ffffff',cat:'main',t:'Обращён вверх, назад и к позвоночнику',r:[['На УЗИ','Чаще всего закрыт лёгким. Помогает задний доступ со спины, на правом боку или сидя.']],cam:'back',pin:SF.w(-5.5,0,.2)},
+ pl:{n:'Нижний полюс',a:'Нижний полюс',c:'#ffffff',cat:'main',t:'Обращён вниз и вперёд',r:[['Норма','Не выходит ниже нижнего полюса левой почки. Если выходит, оцените спленомегалию.']],cam:'front',pin:SF.w(5.5,0,.2)},
+ sa:{n:'Селезёночная артерия',a:'Артерия',c:RED,cat:'ves',t:'Ветвь чревного ствола',r:[['Ход','Извито по верхнему краю поджелудочной железы, в воротах делится на 2–3 долевые ветви.'],['Почему важно','Ветви концевые, поэтому инфаркт имеет форму клина основанием к капсуле.']],cam:'right',pin:[-6,1.15,-.6]},
+ sv:{n:'Селезёночная вена',a:'Вена',c:BLU,cat:'ves',t:'Формируется в воротах',r:[['Норма','В воротах обычно не шире 8–9 мм.'],['Ход','Позади хвоста и тела поджелудочной железы к слиянию с верхней брыжеечной веной.']],cam:'right',pin:[-6,-.4,-1.2]},
+ pt:{n:'Хвост поджелудочной железы',a:'Хвост ПЖ',c:'#e2c46a',cat:'nb',op:.8,t:'Подходит к воротам',r:[['На УЗИ','Селезёнка — лучшее акустическое окно к хвосту железы.']],cam:'right',pin:[-7,-1.1,.3]},
+ kid:{n:'Левая почка',a:'Левая почка',c:'#9a5a4c',cat:'nb',op:.75,t:'Сзади и медиально',r:[['Правило','У ребёнка длина селезёнки не должна превышать длину левой почки более чем на 25%.']],cam:'back',pin:SF.w(1.2,-5.6,-5.4)},
+ sto:{n:'Желудок',a:'Желудок',c:'#e8b7a0',cat:'nb',op:.45,t:'Спереди и медиально',r:[['На УЗИ','Наполненный желудок закрывает висцеральную поверхность или имитирует образование.']],cam:'front',pin:SF.w(0,6.4,-4.4)},
+ cln:{n:'Селезёночный изгиб ободочной кишки',a:'Ободочная кишка',c:'#8fbf8a',cat:'nb',op:.6,t:'Под нижним полюсом',r:[['На УЗИ','Источник газовой тени у нижнего полюса.']],cam:'front',pin:SF.w(7.2,-1.4,-2.2)},
+ acc:{n:'Добавочная селезёнка',a:'Добавочная',c:'#c9718a',cat:'nb',t:'Встречается у 10–30% людей',r:[['На УЗИ','Округлое образование 0,5–2 см в воротах или у нижнего полюса, по эхогенности как селезёнка, с сосудистой ножкой.'],['Ловушка','Похожа на лимфоузел или опухоль хвоста поджелудочной железы.']],cam:'right',pin:SF.w(2.9,1.6,-2.5)}}}
+};
+/* ===== Геометрия ===== */
+const G3={
+gallbladder(){const ax=chain([[-4.35,-4.75,3.85,.95],[-4.2,-4.1,3.6,1.42],[-3.9,-2.9,3.1,1.62],[-3.4,-1.2,2.4,1.6],[-2.75,.45,1.55,1.32],[-2.25,1.55,.8,.95],[-1.75,2.25,.3,.5],[-1.35,2.4,.05,.24]],1,44),
+ pouch=(x,y,z)=>Math.hypot(x+2.75,(y-.55),z-.95)-1.05;
+ return{sdf:(x,y,z)=>smin(ax(x,y,z),pouch(x,y,z),.8),lo:[-6.4,-6.4,-1.2],hi:[-.6,3.6,5.8],h:.17,
+ P:{A:{p:[-3.85,-2.75,3.05],n:[.3,.86,-.42],R:2.4},B:{p:[-2.95,-.1,1.85],n:[.36,.8,-.48],R:2.4},C:{p:[-2.12,1.75,.65],n:[.5,.62,-.6],R:1.5}},
+ REG:{fun:[['A',-1]],bod:[['A',1],['B',-1]],inf:[['B',1],['C',-1]],nec:[['C',1]]},
+ ext:{cyst:m=>[tube([[-1.35,2.4,.05],[-.95,2.25,-.15],[-.6,1.5,-.35],[-.2,.5,-.5],[.3,-.4,-.7]],t=>.17+.05*Math.sin(t*46)*(t<.7),0,m,60)],
+ ihd:m=>[tube([[-2.6,4.7,-.6],[-1,3.9,-.5],[.3,3.3,-.5]],.12,.24,m),tube([[2.9,4.9,-.3],[1.6,4.1,-.4],[.3,3.3,-.5]],.12,.24,m)],
+ chd:m=>[tube([[.3,3.3,-.5],[.32,1.2,-.55],[.35,-.4,-.7]],.27,.27,m)],
+ cbd:m=>[tube([[.35,-.4,-.7],[.45,-1.8,-1.3],[.2,-3.8,-1.65],[-.6,-5.2,-1.45],[-1.5,-5.95,-1.05]],.3,.2,m)],
+ pap:m=>[ball([-1.62,-6.02,-1],.27,m),tube([[2.4,-5,-1.2],[.6,-5.5,-1.35],[-.7,-5.95,-1.3],[-1.5,-6.05,-1.05]],.13,.13,m)],
+ tri:m=>[quad([[.3,-.3,-.66],[-1.3,2.3,.02],[-1.35,3.15,-.1],[.28,3.2,-.52]],m)],
+ pv:m=>[tube([[1.1,-5,-2.2],[.9,-1,-2],[.6,3,-1.95]],.62,.62,m),tube([[.6,3,-1.95],[-.8,3.9,-1.95],[-2.8,4.4,-1.9]],.55,.3,m),tube([[.6,3,-1.95],[1.8,4.2,-1.7],[3.3,4.8,-1.2]],.5,.28,m)],
+ ha:m=>[tube([[2.4,-4,-.6],[1.4,-2.4,-.2],[1.2,-.4,-.2],[1.15,1.5,-.2]],.22,.2,m),tube([[1.15,1.5,-.2],[1.4,2.8,-.4],[2.6,4.3,-.7]],.17,.1,m),tube([[1.15,1.5,-.2],[.8,1.85,-.85],[.25,2.2,-1.1],[-.8,2.9,-1.05],[-2.4,3.8,-1.1]],.17,.1,m)],
+ ca:m=>[tube([[-.55,2.72,-1.07],[-.95,2.75,-.6],[-1.5,2.85,-.05],[-2.1,2.45,.5]],.085,.05,m)],
+ duo:m=>[tube([[3.2,-1.9,.3],[1,-1.25,.2],[-1.3,-1.25,-.35],[-2.6,-2.7,-.9],[-2.7,-5,-1],[-2.3,-7.2,-1],[-.3,-8.2,-1.1],[2.4,-8,-1.3]],.95,.85,m,30)]}}},
+pancreas(){const Z=1.35,main=chain([[-4.2,-3.3,0,1.35],[-4.1,-2,.1,1.85],[-3.7,-.6,.35,1.8],[-2.6,.05,.75,1.25],[-1.3,.35,1,.92],[.4,.85,1.3,1.05],[2.4,1.15,1.15,1.18],[4.6,1.5,.3,1.12],[7,2.4,-1.4,1.15],[8.8,3.2,-2.4,.8]],Z,60),
+ un=chain([[-3.6,-2.9,-.35,1.15],[-2.4,-3.3,-.75,.85],[-1,-3.35,-1.05,.45]],Z,16);
+ return{sdf:(x,y,z)=>smin(main(x,y,z),un(x,y,z),.5)+.045*Math.sin(x*3.1+y)*Math.sin(y*3.3+z*2)*Math.cos(z*3),lo:[-6.8,-5.4,-3.8],hi:[10.4,4.9,3],h:.2,
+ P:{K:{p:[-2.5,-3.15,-.4],n:[.75,-.66,0],R:3},H:{p:[-1.95,.2,.8],n:[.95,.3,0],R:2.4},B:{p:[-.35,.6,1.15],n:[.95,.25,.1],R:2.2},T:{p:[4.5,1.5,.3],n:[.86,.25,-.44],R:2.2}},
+ REG:{unc:[['K',1],['B',-1]],hea:[['K',-1],['H',-1]],nec:[['K',-1],['H',1],['B',-1]],bod:[['B',1],['T',-1]],tai:[['T',1]]},LIM:{K:[['B',-1]],H:[['K',-1]]},
+ ext:{wd:m=>[tube([[8.7,3.15,-2.4],[7,2.4,-1.4],[4.6,1.5,.3],[2.4,1.15,1.15],[.4,.85,1.3],[-1.3,.35,1],[-2.8,-.5,.65],[-3.9,-1.8,.1],[-5.55,-2.6,-.35]],.09,.2,m)],
+ sd:m=>[tube([[-2.6,-.4,.7],[-3.6,-.35,.65],[-4.6,-.3,.55],[-5.6,-.7,.3]],.11,.1,m)],
+ cbd:m=>[tube([[-2.7,5.6,-.5],[-3.1,3.6,-.8],[-3.5,1.2,-1.25],[-4.3,-.9,-1.05],[-5,-2,-.65],[-5.55,-2.5,-.35]],.3,.2,m)],
+ sv:m=>[tube([[10.6,3.9,-3.2],[8.6,2.9,-3.2],[7,2.2,-2.55],[4.4,1.35,-.95],[2,1,-.05],[.2,.7,-.15],[-1.15,.45,-.4]],.32,.42,m)],
+ smv:m=>[tube([[-1.1,-8,.6],[-1.1,-5.6,.3],[-1.1,-3.2,.05],[-1.15,-1,-.2],[-1.2,.45,-.4],[-1.6,2.4,-1],[-2.3,5.6,-1.4]],.45,.58,m)],
+ sma:m=>[tube([[.65,-.4,-3.2],[.55,-1.2,-1.6],[.4,-3,-.7],[.3,-6,-.05],[.3,-8,.2]],.33,.26,m)],
+ ao:m=>[tube([[.7,-8,-3.9],[.7,0,-4.1],[.7,6,-4.1]],.88,.95,m),tube([[.7,2.6,-3.4],[.7,2.9,-2.2]],.36,.34,m),tube([[.7,2.9,-2.2],[1.8,3.3,-1.2],[2.8,2.5,-.6],[3.9,3.1,-.7],[5.1,2.8,-1.1],[6.4,3.9,-1.9],[7.8,3.9,-2.7],[10.4,4.8,-3.2]],.24,.17,m,18),tube([[.7,2.9,-2.2],[-.6,3.1,-1.2],[-2,2.7,-.3]],.24,.2,m)],
+ gda:m=>[tube([[-2,2.7,-.3],[-2.4,1.6,.9],[-2.9,.3,1.6],[-3.3,-1.2,1.7]],.17,.12,m)],
+ ivc:m=>[tube([[-2.6,-8,-3.7],[-2.6,-1,-3.7],[-2.6,6,-3.5]],1,1.05,m)],
+ duo:m=>[tube([[-1.2,2.8,1.5],[-3.2,3.1,.8],[-5.6,2.7,0],[-6.95,.8,-.3],[-7,-2.4,-.4],[-6,-5.2,-.5],[-3.4,-6.4,-1],[-.4,-6.2,-1.75],[2,-5.4,-2],[3.6,-3.4,-1.2]],1.12,.88,m,30)]}}},
+spleen(){const V=(x,y,z)=>spl(x,y,z);
+ const nt=[[1.5,3.75,-.1],[-.9,3.95,0]];
+ return{sdf:(x,y,z)=>{const s=V(x,y,z);let d=smax(s.E,s.G,.45);d=smax(d,s.R,.45);d=smax(d,s.C,.5);d=smax(d,.32-(s.b>.2?cap(s.a,s.b,s.c,[-1.8,.95,-2.75],[1.8,.95,-2.75],0):9),.5);for(const n of nt)d=smax(d,.5-Math.hypot(s.a-n[0],s.b-n[1],(s.c-n[2])*.6),.25);return d},
+ lo:[-6,-6.6,-6.6],hi:[6,6.6,6.6],h:.2,noCap:1,
+ F:{D:(x,y,z)=>{const s=V(x,y,z);return s.E-Math.max(s.G,s.R,s.C)},GR:(x,y,z)=>{const s=V(x,y,z);return s.G-s.R},GC:(x,y,z)=>{const s=V(x,y,z);return s.G-s.C},RC:(x,y,z)=>{const s=V(x,y,z);return s.R-s.C},H:(x,y,z)=>{const s=V(x,y,z);return cap(s.a,s.b,s.c,[-1.9,.95,-2.3],[1.9,.95,-2.3],.8)}},
+ REG:{dia:[['D',1]],hil:[['D',-1],['H',-1]],gas:[['D',-1],['H',1],['GR',1],['GC',1]],ren:[['D',-1],['H',1],['GR',-1],['RC',1]],col:[['D',-1],['H',1],['GC',-1],['RC',-1]]},
+ LIN:{up:[['D',[['GR',1],['GC',1]]]],lo:[['D',[['GR',-1],['RC',1]]]],mid:[['GR',[['D',-1],['H',1],['GC',1]]]],co:[['GC',[['D',-1],['H',1],['GR',1]]],['RC',[['D',-1],['H',1],['GR',-1]]],['D',[['GC',-1],['RC',-1]]]],hi:[['H',[['D',-1]]]]},
+ ext:{pu:m=>[ball(SF.w(-5.5,0,.2),.2,m)],pl:m=>[ball(SF.w(5.5,0,.2),.2,m)],
+ sa:m=>{const b=SF.w(0,1.4,-4.3);return[tube([[-10,1.6,-1.4],[-8.2,2.3,-.6],[-7.2,1.3,-.8],[-6,1.1,-.8],[-5,1.9,-.4],b],.24,.22,m,18),tube([b,SF.w(-1.1,1.2,-3.3),SF.w(-1.7,1,-2.2)],.17,.11,m),tube([b,SF.w(.3,1.2,-3.2),SF.w(.2,1,-2.2)],.15,.1,m),tube([b,SF.w(1.5,1.3,-3.4),SF.w(1.8,1,-2.2)],.16,.1,m)]},
+ sv:m=>{const b=SF.w(.2,.5,-4.3);return[tube([[-10,-.6,-2.4],[-7.6,-.3,-2],[-6,-.4,-1.55],b],.42,.38,m),tube([b,SF.w(-.7,.7,-3.2),SF.w(-1.3,.9,-2.2)],.3,.2,m),tube([b,SF.w(.7,.7,-3.2),SF.w(1.2,.9,-2.2)],.3,.2,m)]},
+ pt:m=>[blob(chain([[-10,-1.6,0,1],[-7,-1.1,-.4,.95],[-4.9,-.3,-.2,.6]],1,16),[-12,-3.6,-2.4],[-3.6,1.4,2],.3,m)],
+ kid:m=>{const c=SF.w(1.2,-4.6,-5);return[blob((x,y,z)=>{const p=[x-c[0],y-c[1],z-c[2]],u=p[0]+.22*p[1],k=Math.hypot(u/2.7,p[1]/5.4,p[2]/2.3);return smax((k-1)*2.3,1-Math.hypot((u+3)/1,p[1]/1.6,(p[2]-.6)/1),.5)},[c[0]-4.6,c[1]-6,c[2]-3],[c[0]+4.6,c[1]+6,c[2]+3],.4,m)]},
+ sto:m=>[blob(chain([[...SF.w(-2.8,4.5,-5.2),2.9],[...SF.w(1,5,-5.6),2.9],[-5.6,-3.4,6.6,2.3],[-10,-4.4,6,1.7]],1,20),[-13,-9,-4],[4,10,11],.55,m)],
+ cln:m=>[tube([SF.w(5.6,6,-9),SF.w(5.8,2.6,-5.4),SF.w(6.1,-.2,-3.5),SF.w(7.6,-2.6,-3.4),SF.w(10.4,-6,-5)],1.45,1.3,m,20)],
+ acc:m=>[ball(SF.w(2.9,1.6,-2.5),.5,m)]}}}
+};
+
+const $=i=>document.getElementById(i);
+/* цепочка шаров вдоль сплайна: точки [x,y,z,r], сплющивание по z в Z раз */
+function chain(p,Z,n){const c=new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],q[1],q[2]*Z)),false,'centripetal'),S=[];
+ for(let i=0;i<=n;i++){const t=i/n,v=c.getPoint(t),u=t*(p.length-1),a=Math.min(p.length-2,Math.floor(u)),f=u-a,s=f*f*(3-2*f);S.push([v.x,v.y,v.z,p[a][3]+(p[a+1][3]-p[a][3])*s])}
+ return(x,y,z)=>{z*=Z;let m=1e9;for(let i=0;i<n;i++){const A=S[i],B=S[i+1],dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2],px=x-A[0],py=y-A[1],pz=z-A[2];let t=(px*dx+py*dy+pz*dz)/(dx*dx+dy*dy+dz*dz);t=t<0?0:t>1?1:t;const d=Math.hypot(px-dx*t,py-dy*t,pz-dz*t)-A[3]-(B[3]-A[3])*t;if(d<m)m=d}return m}}
+function tube(p,r0,r1,m,seg){const c=new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q)),false,'centripetal'),N=Math.max(seg||0,p.length*12),g=new THREE.TubeGeometry(c,N,1,16),a=g.attributes.position,v=new THREE.Vector3(),R=typeof r0==='function'?r0:t=>r0+(r1-r0)*t;
+ for(let i=0;i<=N;i++){const q=c.getPointAt(i/N),r=R(i/N);for(let j=0;j<=16;j++){const k=i*17+j;v.fromBufferAttribute(a,k).sub(q).multiplyScalar(r).add(q);a.setXYZ(k,v.x,v.y,v.z)}}
+ const x=new THREE.Group();x.add(new THREE.Mesh(g,m));for(const t of[0,1]){const d=c.getTangentAt(t).multiplyScalar(t?1:-1),s=new THREE.Mesh(new THREE.SphereGeometry(R(t),16,8,0,Math.PI*2,0,Math.PI/2),m);s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);s.position.copy(c.getPointAt(t));x.add(s)}return x}
+const ball=(p,r,m)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);s.position.set(...p);return s};
+const quad=(q,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>q[i]),3));g.computeVertexNormals();m.side=THREE.DoubleSide;return new THREE.Mesh(g,m)};
+const blob=(f,lo,hi,h,m)=>new THREE.Mesh(geo(nets(f,lo,hi,h)),m);
+
+let R3,scene,cam,ray,O,D,K,built={},outs=[],need=true,W=0,H=0,zoom=1;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const st={sel:null,ves:true,nb:true,xr:false,bnd:true,num:false,ex:0,exT:0,pin:null};
+const DIR={front:[-.1,.12],right:[-1.25,.1],top:[0,1.05],back:[2.95,.05],bottom:[.05,-1],left:[1.25,.1]};
+const VN={front:'Спереди',right:'Справа',left:'Слева',top:'Сверху',bottom:'Снизу',back:'Сзади'};
+const o={th:-.3,ph:.16,tth:-.3,tph:.16};
+const V3=a=>new THREE.Vector3(...a);
+
+function build(k){
+ const S=G3[k](),d=ORG[k],root=new THREE.Group(),out={root,part:{},bnd:{},ext:{},pick:[]};
+ const F=S.F||{};for(const q in S.P||{}){const{p,n}=S.P[q],l=Math.hypot(...n);F[q]=(x,y,z)=>((x-p[0])*n[0]+(y-p[1])*n[1]+(z-p[2])*n[2])/l}
+ const lim=(T,L)=>L.reduce((t,[f,s])=>clip(t,(x,y,z)=>-s*F[f](x,y,z)),T);
+ const disc=q=>{const{p,n,R}=S.P[q],N=V3(n).normalize(),u=new THREE.Vector3(0,1,0).cross(N);if(u.length()<.1)u.set(1,0,0);u.normalize();const w=N.clone().cross(u),m=Math.ceil(R/.12),G=(i,j)=>{const a=(i/m*2-1)*R,b=(j/m*2-1)*R;return[p[0]+u.x*a+w.x*b,p[1]+u.y*a+w.y*b,p[2]+u.z*a+w.z*b,N.x,N.y,N.z]},T=[];
+  for(let i=0;i<m;i++)for(let j=0;j<m;j++){const a=G(i,j),b=G(i+1,j),c=G(i+1,j+1),e=G(i,j+1);T.push([a,b,c],[a,c,e])}return T};
+ const mesh=nets(S.sdf,S.lo,S.hi,S.h),SH={};for(const q in S.P||{})SH[q]=clip(disc(q),S.sdf);
+ const LIN=S.LIN||Object.fromEntries(Object.keys(d.bnd).map(q=>[q,[[q,(S.LIM||{})[q]||[]]]]));
+ for(const q in LIN){let E=[];for(const[f,L]of LIN[q]){const e=[];clip(mesh,F[f],e);const ok=p=>L.every(([g,s])=>s*F[g](p[0],p[1],p[2])>-.03);E=E.concat(e.filter(s=>s.length===2&&ok(s[0])&&ok(s[1])))}
+  const ln=new THREE.Mesh(lineGeo(E,.055),new THREE.MeshBasicMaterial({color:0xfdf6ec})),hit=new THREE.Mesh(lineGeo(E,.2),new THREE.MeshBasicMaterial({visible:false}));let sh=null;
+  if(SH[q]){sh=new THREE.Mesh(geo(lim(SH[q],(S.LIM||{})[q]||[])),new THREE.MeshStandardMaterial({color:0xffe08a,roughness:.7,side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false}));sh.renderOrder=3;root.add(sh);out.pick.push(sh);sh.userData={k:'b',id:q}}
+  hit.userData={k:'b',id:q};root.add(ln,hit);out.pick.push(hit);out.bnd[q]={ln,hit,sh,E}}
+ for(const q in S.REG){const T=lim(mesh,S.REG[q]),col=new THREE.Color(d.parts[q].c),mat=new THREE.MeshStandardMaterial({color:col,roughness:.5,emissive:col,emissiveIntensity:0}),g=new THREE.Group(),sk=new THREE.Mesh(geo(T),mat);
+  const cm=mat.clone();cm.color.multiplyScalar(.82);cm.side=THREE.DoubleSide;const cg=new THREE.Group();
+  if(!S.noCap)for(const[f,s]of S.REG[q]){const c=lim(SH[f],S.REG[q].filter(r=>r[0]!==f));if(c.length)cg.add(new THREE.Mesh(geo(c,-s),cm))}
+  g.add(sk,cg);g.traverse(m=>m.userData={k:'s',id:q});root.add(g);out.pick.push(sk,...cg.children);
+  let c=[0,0,0];for(const t of T)for(let i=0;i<3;i++)c[i]+=t[0][i]/T.length;const pts=T.filter((_,i)=>i%7===0).map(t=>t[0]);
+  const a=pts.reduce((b,p)=>{const e=Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]);return e<b[0]?[e,p]:b},[1e9,pts[0]])[1];
+  out.part[q]={g,sk,cg,mat,cm,a,pts}}
+ for(const q in S.ext){const e=d.ext[q],m=new THREE.MeshStandardMaterial({color:e.c,roughness:.42,transparent:!!e.op,opacity:e.op||1,depthWrite:!e.op}),g=new THREE.Group();g.add(...S.ext[q](m));
+  g.traverse(x=>{x.userData={k:'v',id:q};if(x.isMesh){out.pick.push(x);x.renderOrder=e.op?4:0}});root.add(g);out.ext[q]={g,m}}
+ scene.add(root);return out}
+
+const isSel=(k,id)=>!!st.sel&&st.sel.k===k&&st.sel.id===id;
+function look(){
+ const s=st.sel,ex=st.ex>.01,inn=s&&s.k==='v'&&D.ext[s.id].inside;
+ for(const k in O.part){const p=O.part[k],me=isSel('s',k),op=me?(st.xr?.7:1):s&&s.k==='s'?.3:inn||(s&&s.k==='b'&&O.bnd[s.id].sh)?.25:st.xr?.32:1;
+  for(const q of[p.mat,p.cm]){q.transparent=op<1;q.opacity=op;q.depthWrite=op===1;q.needsUpdate=true;q.emissiveIntensity=me?.22:op<1?.1:0}
+  p.cg.visible=(ex&&op>.5)||me;p.sk.renderOrder=op<1?2:0}
+ for(const k in O.bnd){const b=O.bnd[k],me=isSel('b',k);b.ln.visible=b.hit.visible=(st.bnd||me)&&!ex;if(b.sh)b.sh.visible=me&&!ex;b.ln.material.color.set(me?0xffd24a:0xfdf6ec);b.ln.scale.setScalar(1)}
+ for(const k in O.ext){const e=O.ext[k],d=D.ext[k],me=isSel('v',k);e.g.visible=me||d.cat==='main'||(d.cat==='ves'&&st.ves)||(d.cat==='nb'&&st.nb);
+  const op=(d.op||1)*(s&&!me&&d.cat==='nb'?.6:1);e.m.opacity=me&&d.op?Math.min(1,d.op+.25):op;e.m.transparent=e.m.opacity<1;e.m.emissive.set(me?d.c:0);e.m.emissiveIntensity=me?.4:0;e.m.needsUpdate=true}
+ for(const[b,v]of[['bXr','xr'],['bVes','ves'],['bNb','nb'],['bBnd','bnd'],['bNum','num']])$(b).setAttribute('aria-pressed',st[v]);
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',isSel(b.dataset.k,b.dataset.id)));need=true}
+const src=s=>s.k==='s'?D.parts[s.id]:s.k==='b'?D.bnd[s.id]:D.ext[s.id];
+function text(){const s=st.sel,h=$('info');$('back').hidden=!s;
+ if(!s){h.innerHTML=`<h2>${D.t}</h2><p>${D.intro}</p><p class="sub">Нажмите на цветной участок, белую линию границы, проток или сосуд. На модели появится подпись, здесь — нормы и ориентиры на УЗИ.</p>`;$('tag').hidden=true;return}
+ const d=src(s),sub=d.s||d.t;
+ h.innerHTML=`<h2>${d.c?`<i class="dot" style="display:inline-block;background:${d.c};margin-right:10px"></i>`:''}${d.n}</h2><p class="sub">${sub}</p><dl style="margin:0">${d.r.map(([t,x])=>`<dt>${t}</dt><dd>${x}</dd>`).join('')}</dl>`;
+ $('tag').innerHTML=`${d.n}<div style="font-weight:400;font-size:13px">${sub}</div>`;$('tag').hidden=false;$('panel').scrollTop=0}
+const dirOf=n=>{const[t,p]=DIR[n];return[Math.sin(t)*Math.cos(p),Math.sin(p),Math.cos(t)*Math.cos(p)]};
+function select(k,id,pin,fly){$('hint').hidden=true;
+ if(!k){st.sel=st.pin=null}else{st.sel={k,id};if(k==='b')setEx(0);
+  if(pin)st.pin=pin;else if(k==='s')st.pin=V3(O.part[id].a.slice(0,3));else if(k==='v')st.pin=V3(D.ext[id].pin);
+  else{const d=dirOf(fly||'front'),E=O.bnd[id].E;let bs=-1e9,bp=[0,0,0];for(const[p]of E){const q=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(q>bs){bs=q;bp=p}}st.pin=V3(bp.slice(0,3))}
+  if(fly)view(fly)}
+ text();look()}
+function view(n){let t=DIR[n][0];while(t-o.th>Math.PI)t-=2*Math.PI;while(t-o.th<-Math.PI)t+=2*Math.PI;o.tth=t;o.tph=DIR[n][1];need=true}
+function setEx(v){st.exT=v;$('ex').value=v*100;need=true}
+const esc=id=>`data-id="${id}" aria-pressed="false"`;
+function open(k,first){K=k;D=ORG[k];
+ for(const q in built)built[q].root.visible=false;
+ if(!built[k])built[k]=build(k);O=built[k];O.root.visible=true;outs=Object.values(O.part).map(p=>p.sk);
+ st.sel=st.pin=null;st.ex=st.exT=0;$('ex').value=0;st.xr=false;st.nb=D.nb;zoom=1;$('exl').hidden=!D.ex;
+ $('title').textContent=D.t;$('note').textContent=D.note;
+ const vn=D.vn||VN;$('views').innerHTML=Object.keys(vn).map(q=>`<button data-v="${q}">${vn[q]}</button>`).join('');
+ $('segs').innerHTML=Object.entries(D.parts).map(([q,d])=>`<button data-k="s" ${esc(q)}><i class="dot" style="background:${d.c}"></i>${d.a}</button>`).join('');
+ $('bnds').innerHTML=Object.entries(D.bnd).map(([q,d])=>`<button data-k="b" ${esc(q)}>${d.n}</button>`).join('');
+ $('vess').innerHTML=Object.entries(D.ext).map(([q,d])=>`<button data-k="v" ${esc(q)}><i class="dot" style="background:${d.c}"></i>${d.n}</button>`).join('');
+ $('nums').innerHTML='';O.lab={};for(const[t,L]of[['s',D.parts],['v',D.ext]])for(const q in L){const n=document.createElement('div');n.className='num'+(t==='v'?' ex':'');n.textContent=L[q].a;n.hidden=true;$('nums').append(n);O.lab[t+q]=n}
+ document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===k));
+ document.title=D.t+' — 3D';view(D.cam);if(first){o.th=o.tth;o.ph=o.tph}text();look()}
+const proj=v=>{const q=v.clone().project(cam);return[(q.x+1)*W/2,(1-q.y)*H/2]};
+const offs=k=>D.ex?V3(D.parts[k].e).multiplyScalar(st.ex*2.2):new THREE.Vector3();
+function size(){const b=$('stage').getBoundingClientRect();W=b.width;H=b.height;R3.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,0,W<700?2:10,W,H);cam.updateProjectionMatrix();need=true}
+function draw(){let mv=false;const e=still?1:.16;for(const[a,b]of[['th','tth'],['ph','tph']]){const d=o[b]-o[a];if(Math.abs(d)>.0008){o[a]+=d*e;mv=true}else o[a]=o[b]}
+ const dx=st.exT-st.ex;if(Math.abs(dx)>.002){const was=st.ex>.01;st.ex+=dx*(still?1:.2);if(was!==st.ex>.01)look();mv=true}else if(dx){st.ex=st.exT;look()}
+ if(!mv&&!need)return;need=mv;
+ const h=Math.tan(16*Math.PI/180),[hw,hh]=D.half,r=Math.max(hw*1.06/(h*W/H),hh/(h*Math.max(.42,(H-225)/H)))*zoom*(1+st.ex*.2)+2,Q=[Math.sin(o.th)*Math.cos(o.ph),Math.sin(o.ph),Math.cos(o.th)*Math.cos(o.ph)],C=D.cen;
+ cam.position.set(C[0]+Q[0]*r,C[1]+Q[1]*r,C[2]+Q[2]*r);cam.lookAt(...C);cam.updateMatrixWorld();
+ for(const k in O.part)O.part[k].g.position.copy(offs(k));
+ R3.render(scene,cam);
+ const t=$('tag'),on=!t.hidden&&st.pin;$('lead').style.display=$('pin').style.display=on?'':'none';
+ if(on){const p=st.pin.clone();if(st.sel.k==='s')p.add(offs(st.sel.id));const[x,y]=proj(p),w=t.offsetWidth,q=t.offsetHeight,rt=x<W*.5,top=W<700?100:112;
+  let X=rt?x-w-46:x+46,Y=y-q-34;X=Math.max(8,Math.min(W-w-8,X));if(Y<top)Y=y+34<H-q-120?y+34:top;
+  t.style.transform=`translate(${X}px,${Y}px)`;const lx=Math.max(X+8,Math.min(X+w-8,x)),ly=y<Y?Y:y>Y+q?Y+q:y,l=$('lead');
+  l.setAttribute('x1',x);l.setAttribute('y1',y);l.setAttribute('x2',lx);l.setAttribute('y2',ly);$('pin').setAttribute('cx',x);$('pin').setAttribute('cy',y)}
+ labels();
+ const m=cam.matrixWorldInverse.elements,A=[['Л',1,0,0],['П',-1,0,0],['В',0,1,0],['Н',0,-1,0],['Пер',0,0,1],['Зад',0,0,-1]].map(([n,x,y,z])=>[n,m[0]*x+m[4]*y+m[8]*z,-(m[1]*x+m[5]*y+m[9]*z),m[2]*x+m[6]*y+m[10]*z]);
+ $('axes').innerHTML=A.map(([n,x,y,z])=>Math.hypot(x,y)<.35?'':`<g opacity="${z<-.3?.45:1}"><line x2="${x*26}" y2="${y*26}" stroke="#b5d3d3" stroke-width="2"/><text x="${x*39}" y="${y*39+5}" text-anchor="middle" fill="#f3fbfa" font-weight="600">${n}</text></g>`).join('')}
+/* подписи всех видимых структур; накладывающиеся сдвигаются вниз */
+function labels(){const L=O.lab,put=[];for(const k in L)L[k].hidden=true;if(!st.num)return;
+ for(const k in O.part){const f=offs(k),pts=[];let s=[0,0];for(const p of O.part[k].pts)if((cam.position.x-p[0]-f.x)*p[3]+(cam.position.y-p[1]-f.y)*p[4]+(cam.position.z-p[2]-f.z)*p[5]>0){const v=V3(p.slice(0,3)).add(f),q=proj(v);pts.push([q[0],q[1],v]);s[0]+=q[0];s[1]+=q[1]}
+  if(pts.length<6)continue;s=s.map(a=>a/pts.length);pts.sort((a,b)=>Math.hypot(a[0]-s[0],a[1]-s[1])-Math.hypot(b[0]-s[0],b[1]-s[1]));
+  for(let i=0;i<pts.length;i+=Math.ceil(pts.length/8)){const q=pts[i],d=q[2].clone().sub(cam.position),l=d.length();ray.set(cam.position,d.normalize());const h=ray.intersectObjects(outs,false)[0];if(h&&h.object.userData.id===k&&h.distance>l-.4){put.push([L['s'+k],q[0],q[1]]);break}}}
+ for(const k in O.ext)if(O.ext[k].g.visible&&!(D.ext[k].inside&&!st.xr)){const q=proj(V3(D.ext[k].pin));put.push([L['v'+k],...q])}
+ const box=[];for(const[n,x,y0]of put){n.hidden=false;const w=n.offsetWidth/2+3,h=n.offsetHeight/2;let X=Math.max(w+4,Math.min(W-w-4,x)),y=y0;for(let i=0;i<14;i++){const b=box.find(b=>Math.abs(b[0]-X)<b[2]+w&&Math.abs(b[1]-y)<b[3]+h);if(!b)break;y=b[1]+b[3]+h+1}box.push([X,y,w,h]);n.style.transform=`translate(${X}px,${y}px) translate(-50%,-50%)`}}
+function loop(){draw();requestAnimationFrame(loop)}
+const fromURL=()=>{const q=location.hash.slice(1)||new URLSearchParams(location.search).get('o');return ORG[q]?q:'gallbladder'};
+function start(){
+ try{R3=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true})}catch(e){$('hint').textContent='Не удалось запустить 3D: браузер не поддерживает WebGL.';D=ORG[fromURL()];$('title').textContent=D.t;return}
+ R3.setPixelRatio(Math.min(devicePixelRatio||1,2));scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,1,200);ray=new THREE.Raycaster();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x41666a,1.7));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(-8,14,16);const fil=new THREE.DirectionalLight(0xbfe9ff,.6);fil.position.set(14,-6,6);cam.add(key,fil);scene.add(cam);
+ open(fromURL(),true);$('hint').textContent='Нажмите на часть органа, границу или сосуд. Модель можно вращать.';
+ const ro=new ResizeObserver(size);ro.observe($('stage'));size();
+ addEventListener('hashchange',()=>{const k=fromURL();if(k!==K)open(k)});
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.v){view(d.v);zoom=1}if(d.o&&d.o!==K){try{history.replaceState(null,'','#'+d.o)}catch(x){}open(d.o)}
+  if(d.k){if(isSel(d.k,d.id))select();else select(d.k,d.id,null,src({k:d.k,id:d.id}).cam)}});
+ $('back').onclick=()=>select();
+ for(const[b,v]of[['bXr','xr'],['bVes','ves'],['bNb','nb'],['bBnd','bnd'],['bNum','num']])$(b).onclick=()=>{st[v]=!st[v];look()};
+ $('ex').oninput=e=>{st.exT=e.target.value/100;if(st.exT>0&&st.sel&&st.sel.k==='b')select();need=true};
+ const c=$('gl'),pt=new Map();let mvd=0,pd=0;
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!pt.size)mvd=0;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);mvd=99}};
+ c.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);
+  if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom=Math.max(.35,Math.min(1.8,zoom*pd/d));pd=d}else if(mvd>5){o.tth-=dx*.008;o.tph=Math.max(-1.45,Math.min(1.45,o.tph+dy*.008));o.th=o.tth;o.ph=o.tph}need=true};
+ c.onpointerup=c.onpointercancel=e=>{const had=pt.delete(e.pointerId);if(!had||pt.size||mvd>5||e.type!=='pointerup')return;const b=c.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const vis=x=>{for(;x;x=x.parent)if(!x.visible)return false;return true},hs=ray.intersectObjects(O.pick.filter(vis),false);if(!hs.length)return select();
+  /* прозрачные соседи и просвеченная ткань не заслоняют то, что за ними */
+  const soft=q=>{const u=q.object.userData;return u.k==='v'&&D.ext[u.id].op||u.k==='s'&&O.part[u.id].mat.opacity<1};
+  const h=hs.find(q=>!soft(q))||hs.find(q=>q.object.userData.k==='s')||hs[0],{k,id}=h.object.userData,p=h.point.clone();if(k==='s')p.sub(offs(id));
+  if(isSel(k,id))return select();select(k,id,p)};
+ c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(1.8,zoom*Math.exp(e.deltaY*.001)));need=true},{passive:false});
+ addEventListener('keydown',e=>{if(e.key==='Escape')select()});loop()}
+if(window.THREE)setTimeout(start,30);else $('hint').textContent='Библиотека 3D не загрузилась. Обновите страницу.';
+}
+</script>
+<script src="offline.js"></script>
+</body></html>

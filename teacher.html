@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кабинет преподавателя · Академия УЗИ</title>
+<style>
+:root{--bg:#f3f6f7;--paper:#fff;--ink:#18232f;--muted:#5b6b78;--line:#d5e0e3;--navy:#1f3864;--teal:#007a7a;--soft:#e2f1f1;--bad:#b3261e;--bad-soft:#fbe7e5;--ok:#1e7a46;--ok-soft:#e3f3e9;--warn:#8a5a00;--warn-soft:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1519;--paper:#172027;--ink:#e5edf0;--muted:#9db0ba;--line:#2b3a43;--navy:#9cb6e6;--teal:#4cc3c3;--soft:#16302f;--bad:#ff8a80;--bad-soft:#3a1d1b;--ok:#6ad19a;--ok-soft:#163024;--warn:#f2c86b;--warn-soft:#3a2f14}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans","Segoe UI",Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:16px}
+.eyebrow{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font:700 clamp(26px,5vw,34px)/1.15 Georgia,"Times New Roman",serif;color:var(--navy);margin:6px 0 0}
+h2{font:700 18px/1.3 Georgia,serif;color:var(--navy);margin:0}
+h3{font-size:15px;margin:0;color:var(--navy)}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:13px}
+a{color:var(--teal)} a.back{font-size:14px;font-weight:700;text-decoration:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px clamp(12px,3vw,22px);display:grid;gap:12px;min-width:0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
+.tabs button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;color:var(--muted);cursor:pointer;margin-bottom:-1.5px}
+.tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;text-align:center;margin-left:4px}
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+textarea{width:100%;min-height:120px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);white-space:nowrap}
+.btn.primary{background:var(--navy);color:var(--paper)}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input[type=text]{flex:1 1 200px}
+.err{color:var(--bad);font-weight:700} .ok{color:var(--ok);font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700;border-top:0;white-space:nowrap}
+th.sort{cursor:pointer} th.sort:hover{color:var(--navy)}
+td.n,th.n{text-align:right;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+.pct{font-weight:700}.pct.g{color:var(--ok)}.pct.b{color:var(--bad)}
+.st{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.st.active{background:var(--ok-soft);color:var(--ok)} .st.pending{background:var(--warn-soft);color:var(--warn)} .st.blocked{background:var(--bad-soft);color:var(--bad)}
+.creds{background:var(--soft);border-radius:8px;padding:12px;display:grid;gap:8px}
+.creds pre{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:8px;padding:10px 12px;display:grid;gap:2px}
+.stat span{font-size:13px;color:var(--muted)} .stat b{font:700 22px/1.1 Georgia,serif;color:var(--navy)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--bad)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .card{border:0}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="./">← Все тесты</a> · <a class="back" href="account.html">Личный кабинет</a><br><span class="eyebrow">Академия УЗИ</span><h1>Кабинет преподавателя</h1></header>
+  <p class="muted" id="loading">Загрузка…</p>
+  <section class="card" id="denied" hidden><p id="denied-text"></p><p><a href="account.html?prepod">Перейти ко входу</a></p></section>
+
+  <div id="app" hidden style="display:grid;gap:16px">
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="sum" aria-selected="true">Сводка</button>
+      <button type="button" data-tab="students" aria-selected="false">Курсанты</button>
+      <button type="button" data-tab="add" aria-selected="false">Добавить</button>
+      <button type="button" data-tab="req" aria-selected="false">Заявки<span class="badge" id="req-n" hidden></span></button>
+      <button type="button" data-tab="groups" aria-selected="false">Группы</button>
+      <button type="button" data-tab="push" aria-selected="false">Уведомления</button>
+      <button type="button" data-tab="files" aria-selected="false">Материалы</button>
+    </div>
+    <div class="row"><label for="gsel" class="muted small">Группа:</label><select id="gsel"></select><button class="btn sm" id="reload" type="button">Обновить</button><span class="muted small" id="upd"></span></div>
+
+    <!-- ===== Сводка ===== -->
+    <div data-pane="sum" style="display:grid;gap:16px">
+      <section class="card">
+        <div class="stats">
+          <div class="stat"><span>Курсантов</span><b id="k-n">0</b></div>
+          <div class="stat"><span>Заходили за 7 дней</span><b id="k-act">0</b></div>
+          <div class="stat"><span>Попыток всего</span><b id="k-att">0</b></div>
+          <div class="stat"><span>Средний результат</span><b id="k-avg">—</b></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Тесты</h2>
+        <p class="muted small">Сколько курсантов группы прошли тест и их средний лучший результат. Сначала самые слабые.</p>
+        <div class="scroll"><table><thead><tr><th>Тест</th><th class="n">Прошли</th><th class="n">Средний лучший</th><th class="n">Попыток</th></tr></thead><tbody id="t-tests"></tbody></table></div>
+        <p class="muted" id="t-tests-empty">Пока нет результатов.</p>
+      </section>
+      <section class="card">
+        <h2>Частые ошибки</h2>
+        <p class="muted small">Вопросы, в которых ошиблось больше всего курсантов группы — темы для разбора на занятии.</p>
+        <div class="scroll"><table><thead><tr><th>Вопрос</th><th>Тема</th><th class="n">Ошиблись</th><th></th></tr></thead><tbody id="t-errs"></tbody></table></div>
+        <p class="muted" id="t-errs-empty">Пока нет ошибок.</p>
+      </section>
+    </div>
+
+    <!-- ===== Курсанты ===== -->
+    <section class="card" data-pane="students" hidden>
+      <div class="row"><h2 style="flex:1">Курсанты</h2><input type="text" id="q" placeholder="Поиск по ФИО" style="flex:0 1 220px"><button class="btn sm" id="csv" type="button">Скачать таблицу</button></div>
+      <div class="scroll"><table><thead><tr>
+        <th class="sort" data-k="full_name">ФИО</th><th>Вход</th><th class="sort n" data-k="tests">Тестов</th><th class="sort n" data-k="avg">Средний</th>
+        <th class="sort n" data-k="last">Последняя активность</th><th class="sort n" data-k="overdue">Повторение</th><th class="sort n" data-k="until">Доступ</th><th>Статус</th></tr></thead><tbody id="t-st"></tbody></table></div>
+      <p class="muted small">Нажмите на курсанта — откроется его карточка: результаты, новый код, группа, блокировка. «Повторение»: сколько вопросов просрочено (было пора повторить больше суток назад) из всех в расписании.</p>
+    </section>
+
+    <!-- ===== Добавить ===== -->
+    <section class="card" data-pane="add" hidden>
+      <h2>Добавить курсантов по коду</h2>
+      <p class="muted">Впишите ФИО — по одному в строке. Каждому будут созданы логин и код для входа. Код виден <b>только сейчас</b>: сохраните или сразу отправьте. Потерянный код заменяется в карточке курсанта («Новый код»).</p>
+      <div class="row"><label class="muted small" for="add-g">В группу:</label><select id="add-g"></select>
+        <label class="muted small" for="add-days">Доступ, дней:</label><input type="text" id="add-days" value="30" inputmode="numeric" style="width:70px"><span class="muted small">пусто — без срока</span></div>
+      <textarea id="add-names" placeholder="Асанова Асель Бекболотовна&#10;Иванов Иван Иванович"></textarea>
+      <div class="row"><button class="btn primary" id="add-go" type="button">Создать</button><span id="add-msg" role="status"></span></div>
+      <div id="add-out" hidden style="display:grid;gap:10px">
+        <div class="row"><h3 style="flex:1">Созданные аккаунты</h3><button class="btn sm" id="add-copy" type="button">Скопировать все</button></div>
+        <div class="scroll"><table><thead><tr><th>ФИО</th><th>Логин</th><th>Код</th><th></th></tr></thead><tbody id="add-rows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Заявки ===== -->
+    <section class="card" data-pane="req" hidden>
+      <h2>Заявки на подтверждение</h2>
+      <div class="row"><label class="muted small" for="req-days">При подтверждении открыть доступ на, дней:</label><input type="text" id="req-days" value="30" inputmode="numeric" style="width:70px"><span class="muted small">пусто — без срока</span></div>
+      <p class="muted">Курсанты, которые зарегистрировались сами по почте. Проверьте ФИО и почту, выберите группу и подтвердите. Незнакомых — отклоните.</p>
+      <div class="scroll"><table><thead><tr><th>ФИО</th><th>Почта</th><th>Дата</th><th>Группа</th><th></th></tr></thead><tbody id="t-req"></tbody></table></div>
+      <p class="muted" id="req-empty">Новых заявок нет.</p>
+    </section>
+
+    <!-- ===== Закрытое хранилище (скрипт 10-closed-materials.sql) ===== -->
+    <section class="card" data-pane="files" hidden>
+      <h2>Закрытое хранилище</h2>
+      <p class="muted">Тесты, задачи и руководства отсюда получает только курсант с действующим доступом.</p>
+      <p id="fl-stat"></p>
+      <div class="row"><button class="btn primary" id="fl-move" type="button">Перенести материалы</button><button class="btn" id="fl-pick" type="button">Загрузить файлы</button>
+        <input type="file" id="fl-in" multiple accept=".json,.pdf" hidden></div>
+      <p id="fl-msg" role="status"></p>
+      <p class="muted small">«Загрузить файлы» добавляет новый тест (.json) или руководство (.pdf) либо заменяет файл с тем же именем.</p>
+    </section>
+
+    <!-- ===== Уведомления (скрипт 09-push.sql) ===== -->
+    <section class="card" data-pane="push" hidden>
+      <h2>Уведомления</h2>
+      <p class="err" id="ps-warn" hidden></p>
+      <p id="ps-who"></p>
+      <details><summary class="muted">Кто не включил</summary><p class="small" id="ps-off"></p></details>
+      <h3>Написать курсантам</h3>
+      <p class="muted small">Получат курсанты выбранной вверху группы, у которых включены напоминания и открыт доступ.</p>
+      <input type="text" id="ps-title" maxlength="60" placeholder="Заголовок, например: Новый тест" aria-label="Заголовок">
+      <textarea id="ps-body" maxlength="180" placeholder="Текст, до 180 знаков" aria-label="Текст" style="min-height:70px"></textarea>
+      <div class="row"><label class="muted small" for="ps-url">Откроется:</label><select id="ps-url"></select><button class="btn primary" id="ps-go" type="button">Отправить</button></div>
+      <span id="ps-msg" role="status"></span>
+      <h3>За 30 дней</h3>
+      <div class="scroll"><table><thead><tr><th>Вид</th><th class="n">Отправлено</th><th class="n">Нажали</th><th class="n">Зашли за сутки</th></tr></thead><tbody id="ps-stat"></tbody></table></div>
+      <p class="muted small">«Зашли за сутки» — были на сайте в течение суток после уведомления, даже если открыли его сами.</p>
+    </section>
+
+    <!-- ===== Группы ===== -->
+    <section class="card" data-pane="groups" hidden>
+      <h2>Группы</h2>
+      <div class="row"><input type="text" id="g-name" maxlength="80" placeholder="Например: УЗД-2026, осень"><button class="btn primary" id="g-add" type="button">Создать группу</button><span id="g-msg" role="status"></span></div>
+      <div class="scroll"><table><thead><tr><th>Группа</th><th class="n">Курсантов</th><th class="n">Создана</th><th>Доступ</th><th></th></tr></thead><tbody id="t-groups"></tbody></table></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg"><div class="card" id="dlg-body"></div></dialog>
+
+<script src="engine/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="engine/account.js"></script>
+<script src="engine/plan.js"></script>
+<script>
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const A = window.AcadAccount, sb = A && A.client;
+const SITE = new URL("account.html", location.href).href;
+const MODE = { study: "учебный", exam: "экзамен", review: "ошибки", game: "игра", srs: "повторение" };
+const ST = { active: "активен", pending: "ждёт", blocked: "отключён" };
+const day = 864e5;
+const dt = s => s ? new Date(s).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—";
+const dtt = s => s ? new Date(s).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const ago = s => { if (!s) return "никогда"; const d = Math.floor((Date.now() - Date.parse(s)) / day); return d <= 0 ? "сегодня" : d === 1 ? "вчера" : d + " дн. назад"; };
+const pct = p => p == null ? "—" : `<span class="pct ${p >= 75 ? "g" : p < 60 ? "b" : ""}">${p}%</span>`;
+
+let D = { profiles: [], groups: [], attempts: [], srs: [], meta: {}, bank: {} };
+let group = "all", sortKey = "full_name", sortDir = 1;
+
+// ---------- серверная функция преподавателя ----------
+async function admin(body) {
+  const { data, error } = await sb.functions.invoke("teacher-admin", { body });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    if (/Failed to send|fetch/i.test(msg)) msg = "Серверная функция teacher-admin недоступна. Проверьте, что она установлена в Supabase.";
+    throw new Error(msg);
+  }
+  return data;
+}
+const credText = (name, login, code, until) => `Академия УЗИ — вход в личный кабинет\n${name}\nСайт: ${SITE}\nЛогин: ${login}\nКод: ${code}` + (until ? `\nДоступ до: ${dlong(until)}` : "");
+// ---------- срок доступа (скрипт 05-access-term.sql) ----------
+const dlong = s => new Date(s).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+const endOfDay = d => { const x = new Date(d); x.setHours(23, 59, 59, 0); return x; };
+const inDays = n => endOfDay(Date.now() + n * day).toISOString();
+// сколько календарных дней осталось (0 — последний день, отрицательное — истёк)
+const daysLeft = s => { if (!s) return null; if (Date.parse(s) <= Date.now()) return -1; const a = new Date(s), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((a - b) / day); };
+function parseDate(t) { const m = String(t || "").trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})$/) || String(t || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null; let [d, mo, y] = m[1].length === 4 ? [m[3], m[2], m[1]] : [m[1], m[2], m[3]]; y = +y < 100 ? 2000 + +y : +y;
+  const x = new Date(y, mo - 1, d, 23, 59, 59); return isNaN(x) || x.getDate() !== +d ? null : x.toISOString(); }
+const accCell = s => { if (!s) return '<span class="muted">без срока</span>'; const n = daysLeft(s);
+  return n < 0 ? `<span class="pct b">истёк ${dt(s)}</span>` : `<span class="${n <= 5 ? "pct" : ""}" style="${n <= 5 ? "color:var(--warn)" : ""}">до ${dt(s)}</span>`; };
+async function setAccess(p, until) {
+  const { error } = await sb.rpc("teacher_set_access", { p_user: p.id, p_until: until });
+  if (error) throw new Error(/function|not find|schema cache/i.test(error.message) ? "Чтобы задавать срок доступа, запустите в Supabase скрипт 05-access-term.sql" : A.ru(error));
+  p.access_until = until;
+}
+const termDays = id => { const v = $(id).value.trim(); return v === "" || v === "0" ? null : Math.max(1, Math.min(3650, parseInt(v, 10) || 30)); };
+const wa = t => "https://wa.me/?text=" + encodeURIComponent(t);
+function copy(text, el) {
+  const done = () => { if (el) { const o = el.textContent; el.textContent = "Скопировано"; setTimeout(() => el.textContent = o, 1500); } };
+  try { navigator.clipboard.writeText(text).then(done, () => prompt("Скопируйте:", text)); } catch (e) { prompt("Скопируйте:", text); }
+}
+
+// ---------- загрузка данных ----------
+async function fetchAll(q) { let out = []; for (let f = 0; ; f += 1000) { const { data, error } = await q().range(f, f + 999); if (error) throw error; out = out.concat(data); if (data.length < 1000) return out; } }
+async function load() {
+  $("upd").textContent = "загрузка…";
+  const [profiles, groups, attempts, srs, meta, seen] = await Promise.all([
+    fetchAll(() => sb.from("profiles").select("id,full_name,login,role,status,group_id,created_at,access_until").order("full_name"))
+      .catch(() => fetchAll(() => sb.from("profiles").select("id,full_name,login,role,status,group_id,created_at").order("full_name"))),
+    fetchAll(() => sb.from("groups").select("id,name,created_at").order("created_at")),
+    fetchAll(() => sb.from("attempts").select("user_id,test_id,title,mode,correct,total,percent,wrong_ids,finished_at").order("finished_at", { ascending: false })),
+    fetchAll(() => sb.from("srs_cards").select("user_id,card->>due")),
+    sb.rpc("teacher_users_meta").then(r => r.error ? [] : r.data),
+    sb.rpc("teacher_last_seen").then(r => r.error ? null : r.data, () => null)     // скрипт 08-visits.sql
+  ]);
+  D.profiles = profiles; D.groups = groups; D.attempts = attempts; D.srs = srs;
+  D.meta = {}; (meta || []).forEach(m => D.meta[m.id] = m);
+  D.metaMissing = !meta || !meta.length;
+  D.seen = {}; (seen || []).forEach(v => D.seen[v.user_id] = v); D.visitsMissing = seen == null;
+  await loadBank();
+  $("upd").textContent = "обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  renderAll();
+}
+// тексты вопросов — для «частых ошибок»
+async function loadBank() {
+  const ids = [...new Set(D.attempts.flatMap(a => a.wrong_ids || []).map(q => q.replace(/-\d+$/, "")))].filter(t => !D.bank[t]);
+  await Promise.all(ids.map(t => AcadAccount.file(`tests/${t}.json`).then(r => r.ok ? r.json() : null).then(j => { D.bank[t] = j || { title: t, questions: [] }; }).catch(() => { D.bank[t] = { title: t, questions: [] }; })));
+}
+const qinfo = qid => { const t = D.bank[qid.replace(/-\d+$/, "")]; const q = t && t.questions.find(x => x.id === qid); return { test: t ? t.title : "", q }; };
+
+// ---------- вычисления ----------
+const students = () => D.profiles.filter(p => p.role === "student");
+const inGroup = p => group === "all" || (group === "none" ? !p.group_id : p.group_id === group);
+function studentStats(p) {
+  const at = D.attempts.filter(a => a.user_id === p.id && a.mode !== "review" && a.mode !== "srs");
+  const last = {}; at.forEach(a => { if (!(a.test_id in last)) last[a.test_id] = a.percent; });   // attempts идут от новых к старым
+  const vals = Object.values(last);
+  const cards = D.srs.filter(c => c.user_id === p.id), now = Date.now();
+  const overdue = cards.filter(c => Date.parse(c.due) < now - day).length;
+  const m = D.meta[p.id] || {};
+  const v = (D.seen || {})[p.id] || {};
+  const lastAct = [at[0] && at[0].finished_at, m.last_sign_in_at, v.last_at].filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b)).pop() || null;
+  return { at, tests: vals.length, avg: vals.length ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length) : null,
+           cards: cards.length, overdue, last: lastAct, email: m.email || null, signin: m.last_sign_in_at || null, seen: v.last_at || null, seenDev: v.last_device || null };
+}
+const gname = id => { const g = D.groups.find(x => x.id === id); return g ? g.name : "без группы"; };
+
+// ---------- отрисовка ----------
+function renderGroupsSelect() {
+  const opts = `<option value="all">Все курсанты</option>` + D.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("") + `<option value="none">Без группы</option>`;
+  $("gsel").innerHTML = opts; $("gsel").value = D.groups.some(g => g.id === group) || group === "none" ? group : (group = "all");
+  const own = D.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("") + `<option value="__new">＋ Новая группа…</option><option value="">без группы</option>`;
+  const keep = $("add-g").value; $("add-g").innerHTML = own; if (keep !== undefined && [...$("add-g").options].some(o => o.value === keep)) $("add-g").value = keep;
+  if (group !== "all" && group !== "none") $("add-g").value = group;
+}
+
+function renderSummary() {
+  const list = students().filter(p => p.status === "active" && inGroup(p)), ids = new Set(list.map(p => p.id));
+  const at = D.attempts.filter(a => ids.has(a.user_id) && a.mode !== "review" && a.mode !== "srs");
+  const stats = list.map(studentStats);
+  $("k-n").textContent = list.length;
+  $("k-act").textContent = stats.filter(s => s.last && Date.now() - Date.parse(s.last) < 7 * day).length;
+  $("k-att").textContent = at.length;
+  const avgs = stats.map(s => s.avg).filter(v => v != null);
+  $("k-avg").textContent = avgs.length ? Math.round(avgs.reduce((s, v) => s + v, 0) / avgs.length) + "%" : "—";
+  // по тестам
+  const T = {};
+  at.forEach(a => { const t = T[a.test_id] || (T[a.test_id] = { title: a.title, best: {}, n: 0 }); t.n++; t.best[a.user_id] = Math.max(t.best[a.user_id] || 0, a.percent); });
+  const rows = Object.values(T).map(t => { const b = Object.values(t.best); return { title: t.title, who: b.length, avg: Math.round(b.reduce((s, v) => s + v, 0) / b.length), n: t.n }; }).sort((a, b) => a.avg - b.avg);
+  $("t-tests").innerHTML = rows.map(r => `<tr><td>${esc(r.title)}</td><td class="n">${r.who} из ${list.length}</td><td class="n">${pct(r.avg)}</td><td class="n">${r.n}</td></tr>`).join("");
+  $("t-tests-empty").hidden = !!rows.length;
+  // частые ошибки: сколько разных курсантов ошиблись в вопросе
+  const E = {};
+  at.forEach(a => (a.wrong_ids || []).forEach(q => { (E[q] || (E[q] = new Set())).add(a.user_id); }));
+  const errs = Object.entries(E).map(([q, s]) => ({ q, n: s.size })).sort((a, b) => b.n - a.n).slice(0, 20);
+  $("t-errs").innerHTML = errs.map(e => { const i = qinfo(e.q), q = i.q;
+    return `<tr class="click" data-q="${esc(e.q)}"><td>${q ? esc(q.q.length > 140 ? q.q.slice(0, 140) + "…" : q.q) : esc(e.q)}</td><td class="small muted">${esc(i.test)}${q ? " · " + esc(q.t) : ""}</td><td class="n">${e.n}</td><td style="width:80px"><div class="bar"><i style="width:${Math.round(e.n / Math.max(1, list.length) * 100)}%"></i></div></td></tr>`; }).join("");
+  $("t-errs-empty").hidden = !!errs.length;
+  $("t-errs").querySelectorAll("[data-q]").forEach(tr => tr.onclick = () => showQuestion(tr.dataset.q, E[tr.dataset.q]));
+}
+
+function showQuestion(qid, who) {
+  const i = qinfo(qid), q = i.q;
+  const names = [...who].map(id => (D.profiles.find(p => p.id === id) || {}).full_name).filter(Boolean).sort();
+  openDlg(`<h2>${esc(i.test)}</h2>${q ? `<p class="muted small">${esc(q.t)}</p><p><b>${esc(q.q)}</b></p>${q.img ? `<img src="${esc(q.img)}" alt="" style="max-width:100%;max-height:300px;border-radius:8px">` : ""}
+    <ol type="А" style="margin:0;padding-left:22px">${q.o.map((o, k) => `<li${k === q.a ? ' style="color:var(--ok);font-weight:700"' : ""}>${esc(o)}</li>`).join("")}</ol><p class="muted">${esc(q.e || "")}</p>` : `<p>${esc(qid)}</p>`}
+    <h3>Ошиблись (${names.length})</h3><p>${names.map(esc).join(", ")}</p>`);
+}
+
+function renderStudents() {
+  const f = $("q").value.trim().toLowerCase();
+  const rows = students().filter(p => p.status !== "pending" && inGroup(p) && (!f || p.full_name.toLowerCase().includes(f)))
+    .map(p => Object.assign({ p, full_name: p.full_name, until: p.access_until ? Date.parse(p.access_until) : null }, studentStats(p)));
+  rows.sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y, "ru") : x - y) * sortDir; });
+  $("t-st").innerHTML = rows.map(r => `<tr class="click" data-id="${r.p.id}"><td>${esc(r.p.full_name || "—")}${group === "all" ? `<div class="small muted">${esc(gname(r.p.group_id))}</div>` : ""}</td>
+    <td class="small">${r.p.login ? "логин " + esc(r.p.login) : esc(r.email || "почта")}</td><td class="n">${r.tests}</td><td class="n">${pct(r.avg)}</td>
+    <td class="n">${ago(r.last)}</td><td class="n">${r.cards ? `${r.overdue ? `<span class="pct b">${r.overdue}</span>` : "0"} / ${r.cards}` : "—"}</td>
+    <td class="n">${accCell(r.p.access_until)}</td><td><span class="st ${r.p.status}">${ST[r.p.status]}</span></td></tr>`).join("") || `<tr><td colspan="8" class="muted">Нет курсантов.</td></tr>`;
+  $("t-st").querySelectorAll("[data-id]").forEach(tr => tr.onclick = () => showStudent(tr.dataset.id));
+  $("csv").onclick = () => {
+    const head = ["ФИО", "Группа", "Логин/почта", "Тестов", "Средний %", "Последняя активность", "Просрочено повторений", "Всего в повторении", "Доступ до", "Статус"];
+    const lines = [head].concat(rows.map(r => [r.p.full_name, gname(r.p.group_id), r.p.login || r.email || "", r.tests, r.avg == null ? "" : r.avg, r.last ? dt(r.last) : "", r.overdue, r.cards, r.p.access_until ? dt(r.p.access_until) : "без срока", ST[r.p.status]]));
+    const csv = "﻿" + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "kursanty-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+  };
+}
+
+// журнал посещений курсанта: дни → страницы (скрипт 08-visits.sql)
+const hm = s => new Date(s).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" });
+async function loadVisits(uid) {
+  const { data, error } = await sb.from("visits").select("day,page,title,device,first_at,last_at,hits")
+    .eq("user_id", uid).order("day", { ascending: false }).order("first_at", { ascending: true }).limit(500);
+  const box = $("d-visits"); if (!box) return;
+  if (error) { box.textContent = /visits|relation|schema cache/i.test(error.message) ? "Чтобы видеть посещения, запустите в Supabase скрипт 08-visits.sql." : A.ru(error); return; }
+  if (!data.length) { box.textContent = "Пока нет записей. Учёт ведётся с момента запуска скрипта 08-visits.sql."; return; }
+  const days = {}; data.forEach(v => (days[v.day] || (days[v.day] = [])).push(v));
+  const name = v => v.page === "вход" ? "<b>Вход в аккаунт</b>" : esc(v.title || v.page);
+  box.className = "";
+  box.innerHTML = `<p class="muted small">Время первого и последнего открытия страницы за день. Всего дней с посещениями: ${Object.keys(days).length}.</p>
+    <div class="scroll" style="max-height:340px"><table><thead><tr><th>Время</th><th>Страница</th><th>Устройство</th><th class="n">Раз</th></tr></thead><tbody>` +
+    Object.entries(days).map(([d, list]) => { const a = list.reduce((m, v) => v.first_at < m ? v.first_at : m, list[0].first_at), b = list.reduce((m, v) => v.last_at > m ? v.last_at : m, list[0].last_at);
+      return `<tr><td colspan="4" style="background:var(--bg,#f3f6f7)"><b>${dayName(d)}</b> <span class="muted small">· на сайте с ${hm(a)} до ${hm(b)}</span></td></tr>` +
+        list.map(v => `<tr><td class="n">${hm(v.first_at)}${v.last_at !== v.first_at && hm(v.last_at) !== hm(v.first_at) ? "–" + hm(v.last_at) : ""}</td><td>${name(v)}</td><td class="small">${esc(v.device || "—")}</td><td class="n">${v.hits}</td></tr>`).join(""); }).join("") +
+    `</tbody></table></div>`;
+}
+
+function showStudent(id) {
+  const p = D.profiles.find(x => x.id === id); if (!p) return;
+  const s = studentStats(p);
+  const by = {}; s.at.forEach(a => { const b = by[a.test_id] || (by[a.test_id] = { title: a.title, n: 0, last: a.percent, best: 0 }); b.n++; b.best = Math.max(b.best, a.percent); });
+  const gopts = D.groups.map(g => `<option value="${g.id}"${g.id === p.group_id ? " selected" : ""}>${esc(g.name)}</option>`).join("") + `<option value="__new">＋ Новая группа…</option><option value=""${p.group_id ? "" : " selected"}>без группы</option>`;
+  openDlg(`<div class="row"><h2 style="flex:1">${esc(p.full_name)}</h2><span class="st ${p.status}">${ST[p.status]}</span></div>
+    <p class="muted small">${p.login ? "Логин: <b>" + esc(p.login) + "</b>" : "Почта: <b>" + esc(s.email || "—") + "</b>"} · аккаунт с ${dt(p.created_at)} · последний вход: ${dtt(s.signin)} · был на сайте: ${s.seen ? dtt(s.seen) + (s.seenDev ? " (" + esc(s.seenDev) + ")" : "") : "—"}</p>
+    <div class="row"><label class="small muted">Группа:</label><select id="d-g">${gopts}</select><button class="btn sm" id="d-gs" type="button">Сохранить</button>
+      <button class="btn sm" id="d-ren" type="button">Изменить ФИО</button>
+      <button class="btn sm" id="d-code" type="button">Новый код</button>
+      <button class="btn sm" id="d-block" type="button">${p.status === "blocked" ? "Включить" : "Отключить"}</button>
+      <button class="btn sm danger" id="d-del" type="button">Удалить</button></div>
+    <div class="row"><span class="small muted">Доступ:</span><b class="small" id="d-acc">${p.access_until ? (daysLeft(p.access_until) < 0 ? "истёк " + dlong(p.access_until) : "до " + dlong(p.access_until) + (daysLeft(p.access_until) === 0 ? " (последний день)" : ` (осталось ${daysLeft(p.access_until)} дн.)`)) : "без срока"}</b>
+      <button class="btn sm" id="d-a30" type="button">+30 дней</button><button class="btn sm" id="d-a3m" type="button">+3 мес</button><button class="btn sm" id="d-a1y" type="button">+1 год</button><button class="btn sm" id="d-adate" type="button">Указать дату</button><button class="btn sm" id="d-anone" type="button">Без срока</button></div>
+    <div id="d-out"></div>
+    <div class="stats"><div class="stat"><span>Тестов пройдено</span><b>${s.tests}</b></div><div class="stat"><span>Средний</span><b>${s.avg == null ? "—" : s.avg + "%"}</b></div>
+      <div class="stat"><span>Попыток</span><b>${s.at.length}</b></div><div class="stat"><span>Повторение: просрочено</span><b>${s.overdue} / ${s.cards}</b></div></div>
+    <h3>Посещения</h3><div id="d-visits" class="muted small">загрузка…</div>
+    <h3>Слабые темы</h3><div id="d-weak" class="muted small">загрузка…</div>
+    <h3>По тестам</h3><div class="scroll"><table><thead><tr><th>Тест</th><th class="n">Попыток</th><th class="n">Последний</th><th class="n">Лучший</th></tr></thead><tbody>
+      ${Object.values(by).sort((a, b) => a.last - b.last).map(b => `<tr><td>${esc(b.title)}</td><td class="n">${b.n}</td><td class="n">${pct(b.last)}</td><td class="n">${pct(b.best)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Нет попыток</td></tr>`}</tbody></table></div>
+    <h3>Последние попытки</h3><div class="scroll"><table><tbody>${s.at.slice(0, 15).map(a => `<tr><td class="n">${dtt(a.finished_at)}</td><td>${esc(a.title)}</td><td class="small">${MODE[a.mode] || ""}</td><td class="n">${a.correct}/${a.total} · ${pct(a.percent)}</td></tr>`).join("")}</tbody></table></div>`);
+  loadVisits(p.id);
+  // слабые темы по последней попытке каждого теста (тот же расчёт, что в «Моём плане» курсанта)
+  (async () => {
+    const last = AcadPlan.latest(s.at), need = Object.keys(last).filter(t => !(D.bank[t] && D.bank[t].questions && D.bank[t].questions.length));
+    Object.assign(D.bank, await AcadPlan.loadTests(need));
+    const weak = AcadPlan.topics(last, D.bank).filter(t => t.n >= 2 && t.acc < 70).sort((a, b) => a.acc - b.acc).slice(0, 8);
+    const box = $("d-weak"); if (!box) return;
+    box.className = ""; box.innerHTML = weak.length ? `<div class="scroll"><table><tbody>${weak.map(t => `<tr><td>${esc(t.topic)}<div class="small muted">${esc(t.title)}</div></td><td class="n">${t.ok}/${t.n} · ${pct(t.acc)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="muted small">${Object.keys(last).length ? "Слабых тем нет — во всех темах 70% и выше." : "Нет попыток."}</p>`;
+  })();
+  const out = $("d-out");
+  $("d-ren").onclick = async () => {
+    const n = prompt("ФИО курсанта (фамилия, имя, отчество):", p.full_name); if (n == null) return;
+    const v = n.trim().replace(/\s+/g, " "); if (v.split(" ").length < 2) return alert("Нужны фамилия и имя.");
+    const { error } = await sb.rpc("teacher_rename", { p_user: p.id, p_full_name: v });
+    if (error) return alert(A.ru(error)); p.full_name = v; renderAll(true); showStudent(id); };
+  const accDo = until => setAccess(p, until).then(() => { renderAll(true); showStudent(id); }, e => { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  // +30 дней, +3 мес и +1 год — от сегодняшнего дня, а если срок ещё не истёк — от его конца
+  const accBase = () => p.access_until && Date.parse(p.access_until) > Date.now() ? Date.parse(p.access_until) : Date.now();
+  $("d-a30").onclick = () => accDo(endOfDay(accBase() + 30 * day).toISOString());
+  // календарные месяцы; если такого числа нет (30 ноября + 3 мес), берётся последний день месяца
+  const accMonths = (n, label) => { const x = new Date(accBase()), d = x.getDate(); x.setMonth(x.getMonth() + n); if (x.getDate() !== d) x.setDate(0);
+    const until = endOfDay(x).toISOString(); if (confirm(`Открыть доступ на ${label}, до ${dt(until)}?`)) accDo(until); };
+  $("d-a3m").onclick = () => accMonths(3, "3 месяца");
+  $("d-a1y").onclick = () => accMonths(12, "1 год");
+  $("d-adate").onclick = () => { const t = prompt("Доступ до (день.месяц.год), например 08.12.2026:", p.access_until ? dt(p.access_until).replace(/\.(\d\d)$/, ".20$1") : ""); if (t == null) return;
+    const v = parseDate(t); if (!v) return alert("Не понял дату. Пример: 08.12.2026"); accDo(v); };
+  $("d-anone").onclick = () => accDo(null);
+  const fail = e => { out.innerHTML = `<p class="err">${esc(e.message || e)}</p>`; };
+  $("d-gs").onclick = () => setStudent(p, p.status, $("d-g").value || null).then(() => { out.innerHTML = '<p class="ok">Группа сохранена.</p>'; }, fail);
+  $("d-block").onclick = () => { const to = p.status === "blocked" ? "active" : "blocked";
+    if (to === "blocked" && !confirm("Отключить аккаунт? Курсант сможет войти, но результаты сохраняться не будут.")) return;
+    setStudent(p, to, p.group_id).then(() => showStudent(id), fail); };
+  $("d-code").onclick = async () => {
+    if (!confirm("Выдать новый код (пароль)? Старый перестанет работать.")) return;
+    try { const r = await admin({ action: "reset_password", user_id: p.id }); const who = p.login || s.email;
+      let warn = ""; try { await revoke(p); } catch (e) { warn = e.message; }
+      const t = credText(p.full_name, who, r.code);
+      out.innerHTML = `<div class="creds"><pre>${esc(t)}</pre><div class="row"><button class="btn sm" id="d-cc" type="button">Скопировать</button><a class="btn sm" href="${wa(t)}" target="_blank" rel="noopener">Отправить в WhatsApp</a></div><p class="small muted">Код виден только сейчас. Старый код больше не работает${warn ? "" : ", курсант вышел со всех устройств"}.</p>${warn ? `<p class="err small">${esc(warn)}</p>` : ""}</div>`;
+      $("d-cc").onclick = e => copy(t, e.target);
+    } catch (e) { fail(e); } };
+  $("d-del").onclick = async () => {
+    if (!confirm(`Удалить ${p.full_name} вместе со всеми результатами? Это нельзя отменить.`)) return;
+    try { await admin({ action: "delete_student", user_id: p.id }); closeDlg(); await load(); } catch (e) { fail(e); } };
+}
+
+// выйти курсанта со всех устройств (скрипт 04-revoke-sessions.sql)
+async function revoke(p) {
+  const { error } = await sb.rpc("teacher_revoke_sessions", { p_user: p.id });
+  if (error) throw new Error(/function|not find|404|schema cache/i.test(error.message) ? "Чтобы курсант сразу вышел со всех устройств, запустите в Supabase скрипт 04-revoke-sessions.sql" : A.ru(error));
+}
+
+async function setStudent(p, status, gid) {
+  const { error } = await sb.rpc("teacher_set_student", { p_user: p.id, p_status: status, p_group: gid });
+  if (error) throw new Error(A.ru(error));
+  if (status === "blocked") await revoke(p);
+  p.status = status; p.group_id = gid; renderAll(true);
+}
+
+function renderRequests() {
+  const req = students().filter(p => p.status === "pending");
+  $("req-n").hidden = !req.length; $("req-n").textContent = req.length;
+  const gopts = D.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("") + `<option value="__new">＋ Новая группа…</option><option value="">без группы</option>`;
+  $("t-req").innerHTML = req.map(p => `<tr data-id="${p.id}"><td>${esc(p.full_name || "—")}</td><td class="small">${esc((D.meta[p.id] || {}).email || "—")}</td><td class="n">${dt(p.created_at)}</td>
+    <td><select>${gopts}</select></td><td class="row"><button class="btn sm primary" data-a="ok" type="button">Подтвердить</button><button class="btn sm danger" data-a="no" type="button">Отклонить</button></td></tr>`).join("");
+  $("req-empty").hidden = !!req.length;
+  $("t-req").querySelectorAll("tr").forEach(tr => {
+    const p = D.profiles.find(x => x.id === tr.dataset.id), sel = tr.querySelector("select");
+    if (group !== "all" && group !== "none") sel.value = group;
+    tr.querySelector('[data-a="ok"]').onclick = async () => {
+      try { const days = termDays("req-days"); await setStudent(p, "active", sel.value || null); if (days) { await setAccess(p, inDays(days)); renderAll(true); } }
+      catch (e) { alert(e.message); } };
+    tr.querySelector('[data-a="no"]').onclick = () => { if (confirm(`Отклонить заявку ${p.full_name}? Аккаунт будет отключён.`)) setStudent(p, "blocked", null).catch(e => alert(e.message)); };
+  });
+}
+
+function renderGroups() {
+  $("t-groups").innerHTML = D.groups.map(g => `<tr data-id="${g.id}"><td>${esc(g.name)}</td><td class="n">${students().filter(p => p.group_id === g.id).length}</td><td class="n">${dt(g.created_at)}</td>
+    <td class="small">${(() => { const u = [...new Set(students().filter(p => p.group_id === g.id).map(p => p.access_until ? dt(p.access_until) : "без срока"))]; return u.length ? esc(u.join(", ")) : "—"; })()}</td>
+    <td class="row"><button class="btn sm" data-a="acc" type="button">Срок для группы</button><button class="btn sm" data-a="ren" type="button">Переименовать</button><button class="btn sm danger" data-a="del" type="button">Удалить</button></td></tr>`).join("")
+    || `<tr><td colspan="5" class="muted">Групп пока нет — создайте первую.</td></tr>`;
+  $("t-groups").querySelectorAll("tr[data-id]").forEach(tr => {
+    const g = D.groups.find(x => x.id === tr.dataset.id);
+    tr.querySelector('[data-a="acc"]').onclick = async () => {
+      const t = prompt(`Доступ для всех курсантов группы «${g.name}» до (день.месяц.год).\nПусто — без срока.`, dt(inDays(30)).replace(/\.(\d\d)$/, ".20$1")); if (t == null) return;
+      const v = t.trim() === "" ? null : parseDate(t); if (t.trim() !== "" && !v) return alert("Не понял дату. Пример: 08.12.2026");
+      const { data, error } = await sb.rpc("teacher_set_group_access", { p_group: g.id, p_until: v });
+      if (error) return alert(/function|not find|schema cache/i.test(error.message) ? "Запустите в Supabase скрипт 05-access-term.sql" : A.ru(error));
+      alert(`Срок обновлён у ${data} курсант(ов).`); await load(); };
+    tr.querySelector('[data-a="ren"]').onclick = async () => { const n = prompt("Новое название группы:", g.name); if (!n || !n.trim()) return;
+      const { error } = await sb.from("groups").update({ name: n.trim().slice(0, 80) }).eq("id", g.id); if (error) return alert(A.ru(error)); g.name = n.trim(); renderAll(true); };
+    tr.querySelector('[data-a="del"]').onclick = async () => { if (!confirm(`Удалить группу «${g.name}»? Курсанты останутся, но без группы.`)) return;
+      const { error } = await sb.from("groups").delete().eq("id", g.id); if (error) return alert(A.ru(error)); await load(); };
+  });
+}
+
+function renderAll(keepSelect) {
+  if (!keepSelect) renderGroupsSelect();
+  renderSummary(); renderStudents(); renderRequests(); renderGroups();
+}
+
+// ---------- добавление по коду ----------
+let created = [];
+$("add-go").onclick = async () => {
+  const names = $("add-names").value.split(/\r?\n/).map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean);
+  const bad = names.filter(n => n.split(" ").length < 2);
+  if (!names.length) return msg("add-msg", "Впишите хотя бы одно ФИО.", true);
+  if (bad.length) return msg("add-msg", "Нужны фамилия и имя: " + bad.join(", "), true);
+  if (names.length > 60) return msg("add-msg", "За один раз — не больше 60.", true);
+  $("add-go").disabled = true; const gid = $("add-g").value && $("add-g").value !== "__new" ? $("add-g").value : null; const left = [];
+  for (let i = 0; i < names.length; i++) {
+    msg("add-msg", `Создаём ${i + 1} из ${names.length}…`);
+    try { const r = await admin({ action: "create_student", full_name: names[i], group_id: gid });
+      const days = termDays("add-days"), until = days ? inDays(days) : null; let note = "";
+      if (until) { try { await setAccess({ id: r.user_id }, until); } catch (e) { note = e.message; } }
+      created.unshift({ name: names[i], login: r.login, code: r.code, until: note ? null : until });
+      if (note) msg("add-msg", note, true); }
+    catch (e) { left.push(names[i]); msg("add-msg", `${names[i]}: ${e.message}`, true); if (/недоступна|Только для/.test(e.message)) break; }
+    renderCreated();
+  }
+  $("add-go").disabled = false; $("add-names").value = left.join("\n");
+  if (!left.length) msg("add-msg", `Готово: ${names.length}.`); else msg("add-msg", `Не создано: ${left.length} — они остались в списке.`, true);
+  load();
+};
+function renderCreated() {
+  $("add-out").hidden = !created.length;
+  $("add-rows").innerHTML = created.map((c, i) => `<tr><td>${esc(c.name)}</td><td class="n">${esc(c.login)}</td><td class="n"><b>${esc(c.code)}</b></td>
+    <td class="row"><button class="btn sm" data-i="${i}" type="button">Скопировать</button><a class="btn sm" href="${wa(credText(c.name, c.login, c.code, c.until))}" target="_blank" rel="noopener">WhatsApp</a></td></tr>`).join("");
+  $("add-rows").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const c = created[+b.dataset.i]; copy(credText(c.name, c.login, c.code, c.until), b); });
+}
+$("add-copy").onclick = e => copy(`Академия УЗИ — вход: ${SITE}\n\n` + created.map(c => `${c.name}\tлогин: ${c.login}\tкод: ${c.code}`).join("\n"), e.target);
+
+// «＋ Новая группа…» в любом списке групп: ввести название — группа создаётся и сразу выбирается
+document.addEventListener("focusin", e => { if (e.target.tagName === "SELECT") e.target.dataset.prev = e.target.value; });
+document.addEventListener("change", async e => {
+  const sel = e.target; if (sel.tagName !== "SELECT" || sel.value !== "__new") return;
+  // вернуть прежний выбор при отмене: запомненный при фокусе, иначе выбранный в разметке, иначе первый пункт
+  const marked = sel.querySelector("option[selected]");
+  const prev = sel.dataset.prev && sel.dataset.prev !== "__new" ? sel.dataset.prev : (marked ? marked.value : sel.options[0].value);
+  const n = (prompt("Название новой группы, например: УЗД-2026, декабрь") || "").trim();
+  if (!n) { sel.value = prev; return; }
+  const { data, error } = await sb.from("groups").insert({ name: n.slice(0, 80) }).select().single();
+  if (error) { alert(A.ru(error)); sel.value = prev; return; }
+  D.groups.push(data);
+  // добавить новую группу во все списки, не сбрасывая выбранное в них
+  document.querySelectorAll("select").forEach(s2 => { const nw = [...s2.options].find(o => o.value === "__new"); if (!nw) return;
+    const o = document.createElement("option"); o.value = data.id; o.textContent = data.name; s2.insertBefore(o, nw); });
+  sel.value = data.id; sel.dataset.prev = data.id;
+  const g = $("gsel"); if (g) { const o = document.createElement("option"); o.value = data.id; o.textContent = data.name; g.insertBefore(o, g.querySelector('option[value="none"]')); }
+  renderGroups();
+});
+
+$("g-add").onclick = async () => {
+  const n = $("g-name").value.trim(); if (!n) return msg("g-msg", "Введите название.", true);
+  const { data, error } = await sb.from("groups").insert({ name: n.slice(0, 80) }).select().single();
+  if (error) return msg("g-msg", A.ru(error), true);
+  $("g-name").value = ""; msg("g-msg", "Группа создана."); group = data.id; await load();
+};
+// ---------- уведомления (скрипт 09-push.sql, функция push) ----------
+let P = null;
+const KIND = { srs: "Пора повторить", gap: "Перерыв в занятиях", access: "Конец доступа", teacher: "От преподавателя" };
+const pushTargets = () => students().filter(p => p.status === "active" && inGroup(p) && !(p.access_until && Date.parse(p.access_until) <= Date.now()));
+async function loadPush() {
+  const { data, error } = await sb.rpc("teacher_push_stats");
+  P = error ? null : data; $("ps-go").disabled = !P;
+  $("ps-warn").hidden = !!P;
+  if (!P) { $("ps-warn").textContent = /function|schema cache|not find/i.test(error.message) ? "Уведомления не включены: запустите в Supabase скрипт 09-push.sql." : A.ru(error); return; }
+  if (!P.last_tick || Date.now() - Date.parse(P.last_tick) > 2 * 36e5) { $("ps-warn").hidden = false;
+    $("ps-warn").textContent = (P.last_tick ? "Расписание не срабатывало с " + dtt(P.last_tick) : "Расписание ещё ни разу не сработало") + ". Оно запускается в начале каждого часа. Если прошло больше часа, проверьте, что у функции push в Supabase выключено «Verify JWT»."; }
+  renderPush();
+}
+function renderPush() {
+  if (!P) return;
+  const on = new Set(P.users), list = pushTargets(), off = list.filter(p => !on.has(p.id));
+  $("ps-who").innerHTML = `Напоминания включили: <b>${list.length - off.length} из ${list.length}</b>`;
+  $("ps-off").textContent = off.map(p => p.full_name).join(", ") || "Включили все.";
+  $("ps-stat").innerHTML = P.kinds.map(k => `<tr><td>${KIND[k.kind] || esc(k.kind)}</td><td class="n">${k.sent}</td><td class="n">${k.opened}</td><td class="n">${k.came}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Пока ничего не отправлялось.</td></tr>`;
+}
+$("ps-url").innerHTML = [["./", "Главная"], ["plan.html", "Мой план"], ["quiz.html?srs=1", "Повторение"], ["guides.html", "Руководства"]].map(([u, t]) => `<option value="${u}">${t}</option>`).join("");
+fetch("data/catalog.json").then(r => r.json()).then(c => { $("ps-url").innerHTML += c.map(s => `<optgroup label="${esc(s.section)}">${s.tests.map(t => `<option value="${t.format === "guess" ? "guess" : "quiz"}.html?t=${esc(t.id)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join(""); }).catch(() => {});
+document.querySelector('[data-tab="push"]').addEventListener("click", () => loadPush().catch(e => msg("ps-msg", A.ru(e), true)));
+$("ps-go").onclick = async () => {
+  const title = $("ps-title").value.trim(), body = $("ps-body").value.trim();
+  if (!title || !body) return msg("ps-msg", "Нужны заголовок и текст.", true);
+  const on = new Set(P.users), ids = pushTargets().filter(p => on.has(p.id)).map(p => p.id);
+  if (!ids.length) return msg("ps-msg", "В этой группе никто ещё не включил напоминания.", true);
+  if (!confirm(`Отправить уведомление? Получателей: ${ids.length}.\n\n${title}\n${body}`)) return;
+  $("ps-go").disabled = true;
+  try {
+    const { data, error } = await sb.functions.invoke("push", { body: { action: "broadcast", title, body, url: $("ps-url").value, user_ids: ids } });
+    if (error) { let m = ""; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m || "Функция push недоступна. Проверьте, что она установлена в Supabase."); }
+    msg("ps-msg", `Отправлено: ${data.sent} из ${data.total}.`); $("ps-title").value = $("ps-body").value = ""; await loadPush();
+  } catch (e) { msg("ps-msg", e.message, true); } finally { $("ps-go").disabled = false; }
+};
+function msg(id, t, bad) { const el = $(id); el.textContent = t; el.className = bad ? "err" : "ok"; }
+
+// ---------- окно и вкладки ----------
+function openDlg(html) { $("dlg-body").innerHTML = `<div class="row" style="justify-content:flex-end"><button class="btn sm" type="button" id="dlg-x">Закрыть</button></div>` + html; $("dlg-x").onclick = closeDlg; if (!$("dlg").open) $("dlg").showModal(); }
+function closeDlg() { $("dlg").close(); }
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) closeDlg(); });
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+});
+$("gsel").onchange = () => { group = $("gsel").value; renderAll(true); renderPush(); };
+$("q").oninput = renderStudents;
+document.querySelectorAll("th.sort").forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "full_name" ? 1 : -1); sortKey = k; renderStudents(); });
+$("reload").onclick = () => load().catch(e => $("upd").textContent = A.ru(e));
+
+// ---------- запуск ----------
+if (!A || !sb) { $("loading").textContent = "Не удалось загрузить модуль входа. Обновите страницу."; return; }
+A.ready.then(p => {
+  $("loading").hidden = true;
+  if (!p) { $("denied").hidden = false; $("denied-text").textContent = "Войдите в личный кабинет как преподаватель."; return; }
+  if (p.role !== "teacher" || p.status !== "active") { $("denied").hidden = false; $("denied-text").textContent = "Эта страница — только для преподавателя."; return; }
+  $("app").hidden = false;
+  load().then(() => { if (D.metaMissing) $("upd").textContent += " · почта и время входа не видны: запустите в Supabase скрипт 03-teacher-view.sql";
+    if (D.visitsMissing) $("upd").textContent += " · журнал посещений не включён: запустите в Supabase скрипт 08-visits.sql"; })
+    .catch(e => { $("upd").textContent = "Ошибка загрузки: " + A.ru(e); });
+});
+
+// ---------- закрытое хранилище ----------
+const FB = () => sb.storage.from("materials");
+async function flList() {
+  const out = {};
+  for (const d of ["tests", "cases", "guides"]) {
+    const { data, error } = await FB().list(d, { limit: 1000 });
+    if (error) throw error;
+    data.filter(f => f.metadata).forEach(f => { out[d + "/" + f.name] = f.metadata.size; });
+  }
+  return out;
+}
+async function flStat() {
+  const have = await flList(), want = await (await fetch("data/materials.json", { cache: "no-store" })).json();
+  const miss = want.filter(f => !(f in have));
+  $("fl-stat").innerHTML = `В хранилище файлов: <b>${Object.keys(have).length}</b>. ` + (miss.length ? `Ещё не перенесено: <b>${miss.length} из ${want.length}</b>.` : `Перенесены все ${want.length}.`);
+  $("fl-move").hidden = !(await fetch("data/" + want.find(f => f.startsWith("tests/")), { method: "HEAD", cache: "no-store" })).ok;   // с сайта файлы убраны — переносить нечего
+  return { have, want, miss };
+}
+async function flPut(path, blob) {
+  const { error } = await FB().upload(path, blob, { upsert: true, contentType: path.endsWith(".pdf") ? "application/pdf" : "application/json", cacheControl: "0" });
+  if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Хранилища нет: сначала запустите в Supabase скрипт 10-closed-materials.sql." : path + ": " + A.ru(error));
+}
+const flBusy = b => { $("fl-move").disabled = $("fl-pick").disabled = b; };
+document.querySelector('[data-tab="files"]').addEventListener("click", () => flStat().catch(e => msg("fl-msg", A.ru(e), true)));
+$("fl-move").onclick = async () => {
+  flBusy(true);
+  try {
+    const want = await (await fetch("data/materials.json", { cache: "no-store" })).json(), sizes = {}; let n = 0;
+    for (const f of want) {
+      msg("fl-msg", `Переношу ${++n} из ${want.length}: ${f}`);
+      const r = await fetch(f.startsWith("guides/") ? f : "data/" + f, { cache: "no-store" });
+      if (!r.ok) throw new Error(`${f}: файла на сайте уже нет.`);
+      const b = await r.blob(); sizes[f] = b.size; await flPut(f, b);
+    }
+    // проверка: всё на месте и размеры совпали
+    const { have } = await flStat(), bad = want.filter(f => have[f] !== sizes[f]);
+    if (bad.length) throw new Error("Не совпали: " + bad.join(", ") + ". Нажмите ещё раз.");
+    msg("fl-msg", `Готово: перенесены и проверены все ${want.length}.`);
+  } catch (e) { msg("fl-msg", e.message, true); } finally { flBusy(false); }
+};
+$("fl-pick").onclick = () => $("fl-in").click();
+$("fl-in").onchange = async () => {
+  const files = [...$("fl-in").files]; $("fl-in").value = ""; if (!files.length) return;
+  flBusy(true);
+  try {
+    for (const f of files) {
+      if (!/^[a-z0-9-]+\.(json|pdf)$/.test(f.name)) throw new Error(`${f.name}: в имени допустимы только латинские строчные буквы, цифры и дефис.`);
+      let dir = "guides";
+      if (f.name.endsWith(".json")) {
+        let j; try { j = JSON.parse(await f.text()); } catch (e) { throw new Error(f.name + ": файл повреждён."); }
+        dir = Array.isArray(j.questions) ? "tests" : Array.isArray(j.tasks) ? "cases" : "";
+        if (!dir) throw new Error(f.name + ": это не тест и не набор задач.");
+      }
+      msg("fl-msg", "Загружаю " + f.name); await flPut(dir + "/" + f.name, f);
+    }
+    await flStat(); msg("fl-msg", `Загружено файлов: ${files.length}.`);
+  } catch (e) { msg("fl-msg", e.message, true); } finally { flBusy(false); }
+};
+})();
+</script>
+</body>
+</html>

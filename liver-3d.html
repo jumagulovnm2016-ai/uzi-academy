@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Сегменты печени 3D</title>
+<meta name="description" content="Пробный доступ к Академии УЗИ: сегменты I–VIII, границы и сосуды с подписями и ориентирами на УЗИ.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Сегменты печени 3D — Академия УЗИ">
+<meta property="og:description" content="Пробный доступ к Академии УЗИ: сегменты I–VIII, границы и сосуды с подписями и ориентирами на УЗИ.">
+<meta property="og:url" content="https://jumagulovnm2016-ai.github.io/uzi-academy/liver-3d.html">
+<meta property="og:image" content="https://jumagulovnm2016-ai.github.io/uzi-academy/icons/liver-3d-preview.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d3a3f;--deep:#082b30;--line:#2b6167;--ink:#f3fbfa;--soft:#b5d3d3;--hot:#ffe08a;--paper:#082b30;--muted:#b5d3d3;--navy:#ffe08a;--teal:#7fd6d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#trial{border:1px solid var(--hot);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+#trial[hidden]{display:none}#trial b{color:var(--hot)}#trial p{margin:4px 0 12px;font-size:15px}
+#trial a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:8px;background:var(--hot);color:var(--deep);font-weight:700;text-decoration:none}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head><body>
+<style>
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#1b5a60,#0d3a3f 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+h1{position:absolute;left:20px;top:14px;margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.05;font-weight:700;pointer-events:none}
+#hint{position:absolute;left:20px;top:clamp(42px,5vw,54px);margin:0;color:var(--soft);font-size:14px;pointer-events:none;max-width:calc(100% - 130px)}
+#hint[hidden]{display:none}
+#over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tag{position:absolute;left:0;top:0;max-width:240px;background:var(--ink);color:#0b2a2e;border-radius:8px;padding:7px 12px;font-weight:600;font-size:15px;line-height:1.25;pointer-events:none}
+.num{position:absolute;left:0;top:0;font-weight:700;font-size:17px;pointer-events:none;text-shadow:0 0 5px #000a,0 0 2px #000}
+#axes{position:absolute;right:12px;top:10px;width:104px;height:104px;pointer-events:none;font-size:13px}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar button,#bar label{background:#082b30d9}
+#bar button[aria-pressed=true]{background:var(--ink)}
+#views{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+#bar label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+input[type=range]{width:110px;accent-color:var(--hot)}
+#tag[hidden],.num[hidden]{display:none}
+aside{background:var(--deep);overflow-y:auto;padding:18px 20px 28px}
+aside h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+aside h3{font-size:15px;margin:22px 0 8px;color:var(--soft);font-weight:500}
+#info{min-height:310px}
+#info p{margin:0 0 10px}#info .sub{color:var(--soft)}
+#info dt{color:var(--hot);font-weight:600;font-size:14px;margin-top:10px}#info dd{margin:0}
+#segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#segs button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+i.dot{width:14px;height:14px;border-radius:4px;flex:none}
+#bnds,#vess{display:grid;gap:6px}#bnds button,#vess button{text-align:start;line-height:1.3}
+.back{display:inline-block;padding:10px 0;margin:-10px 0 6px;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin:22px 0 0}
+@media(max-width:860px){
+main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,59fr) minmax(0,41fr)}
+#axes{width:80px;height:80px;top:6px;right:6px}#info{min-height:0}
+#bar{left:8px;right:8px;bottom:8px;gap:6px}#bar,#views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr)}#views{grid-column:1/-1}#bar label{flex-direction:column;align-items:stretch;justify-content:center;gap:2px!important}#bar input{height:18px;margin:0}#tag{max-width:180px;font-size:14px;padding:5px 9px}#hint{max-width:calc(100% - 110px);font-size:13px;line-height:1.3}
+#views button,#bar>button{flex:none;font-size:14px;padding:4px 10px}#bar>button{padding:4px 8px}#bar label{font-size:13px;line-height:1.1;padding:0 8px;gap:6px}input[type=range]{width:100%;min-width:30px}
+aside{padding:14px 16px 24px}aside h2{font-size:20px}}
+</style>
+<main>
+<section id="stage" aria-label="3D-модель печени">
+<canvas id="gl"></canvas><svg id="over" aria-hidden="true"><line id="lead" stroke="#f3fbfa" stroke-width="2"/><circle id="pin" r="5" fill="#ffe08a" stroke="#082b30" stroke-width="2"/></svg>
+<h1>Сегменты печени по Куино</h1>
+<p id="hint">Строим модель…</p>
+<svg id="axes" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
+<div id="nums"></div><div id="tag" hidden></div>
+<div id="bar">
+<div id="views"></div>
+<button id="bVes" aria-pressed="false">Сосуды</button>
+<button id="bBnd" aria-pressed="true">Границы</button>
+<button id="bNum" aria-pressed="false">Все номера</button>
+<label for="ex">Раздвинуть<input id="ex" type="range" min="0" max="100" value="0"></label>
+</div>
+</section>
+<aside>
+<a class="back" href="./">← Академия УЗИ</a>
+<div id="info" aria-live="polite"></div>
+<section id="trial" hidden><b>Пробный доступ к Академии УЗИ</b>
+<p>Эта модель открыта для всех. В полном доступе — 3D-модели жёлчного пузыря, поджелудочной железы и селезёнки, тесты по разделам курса и руководства.</p>
+<a href="guest.html#oplata">Стоимость и оплата</a></section>
+<h3>Сегменты</h3><div id="segs"></div>
+<h3>Границы</h3><div id="bnds"></div>
+<h3>Сосуды и ориентиры</h3><div id="vess"></div>
+<p class="note">Учебная схема: форма и плоскости обобщены, построены не по данным КТ или МРТ. У реального пациента ход вен и положение границ вариабельны, поэтому сегмент определяют по сосудам, а не по наружному контуру.</p>
+</aside>
+</main>
+<!-- пробная страница: открыта без входа (решение от 23.12.2026), остальные материалы закрыты acad-gate -->
+<script src="engine/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="engine/account.js"></script>
+<script>
+// Гостю показываем приглашение, вошедшему курсанту — нет
+(function () { var A = window.AcadAccount, box = document.getElementById("trial");
+  function show(p) { box.hidden = !!(p && p.status === "active" && !(p.access_until && Date.parse(p.access_until) <= Date.now())); }
+  if (!A || !A.ready) { box.hidden = false; return; }
+  A.ready.then(show, function () { show(null); }); A.onChange(show); })();
+</script>
+<script src="engine/vendor/three-0.160.0.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* ===== Тексты ===== */
+const SEG={
+I:{c:'#f4c64f',n:'Сегмент I',s:'Хвостатая доля',b:'Сзади — нижняя полая вена, спереди — щель венозной связки, снизу — ворота печени.',v:'Ветви и правой, и левой воротной вены. Отток — короткими венами прямо в НПВ.',u:'Продольный скан в эпигастрии по НПВ: ткань между НПВ и эхогенной линией венозной связки.',e:[1.1,-.2,-1.5],cam:'back'},
+II:{c:'#f08a5d',n:'Сегмент II',s:'Левая латеральная секция, задневерхний',b:'От III отделён плоскостью левой печёночной вены, от IV — умбиликальной щелью.',v:'Ветвь P2 от начала умбиликальной части левой воротной вены.',u:'Косой субкостальный скан в эпигастрии: сверху и сзади от левой печёночной вены.',e:[1.6,1,-.8],cam:'top'},
+III:{c:'#dc4f55',n:'Сегмент III',s:'Левая латеральная секция, передненижний',b:'От II отделён плоскостью левой печёночной вены, от IVb — умбиликальной щелью с круглой связкой.',v:'Ветвь P3 от дистального конца умбиликальной части левой воротной вены.',u:'Эпигастрий: кпереди и ниже левой печёночной вены, влево от круглой связки. Нижний край левой доли.',e:[1.7,-.3,.8],cam:'front'},
+IVa:{c:'#d79be0',n:'Сегмент IVa',s:'Левая медиальная секция, верхний',b:'Справа — срединная печёночная вена, слева — умбиликальная щель, снизу — уровень левой воротной вены.',v:'Верхние ветви P4 от умбиликальной части левой воротной вены.',u:'Субкостальный скан с наклоном датчика вверх, к слиянию печёночных вен: между срединной и левой венами.',e:[.2,1.3,.7],cam:'front'},
+IVb:{c:'#9a78d6',n:'Сегмент IVb',s:'Левая медиальная секция, нижний (квадратная доля)',b:'Справа — ложе жёлчного пузыря, слева — круглая связка, сзади — ворота печени.',v:'Нижние ветви P4 от умбиликальной части левой воротной вены.',u:'Поперечный скан ниже уровня левой воротной вены: между жёлчным пузырём и круглой связкой. Частое место очагового жира и участков, свободных от него.',e:[.3,-1,1.1],cam:'front'},
+V:{c:'#62bf7c',n:'Сегмент V',s:'Правая передняя секция, нижний',b:'Медиально — срединная вена и жёлчный пузырь, латерально — правая печёночная вена, сверху — уровень правой воротной вены.',v:'Нижняя ветвь P5 правой передней воротной вены.',u:'Субкостально или через межреберья: паренхима латеральнее жёлчного пузыря, ниже бифуркации воротной вены.',e:[-.8,-1.2,.9],cam:'front'},
+VI:{c:'#4aa3dc',n:'Сегмент VI',s:'Правая задняя секция, нижний',b:'Спереди — правая печёночная вена, сверху — уровень правой воротной вены.',v:'Нижняя ветвь P6 правой задней воротной вены.',u:'Правый межрёберный или боковой доступ: паренхима, прилежащая к правой почке (гепаторенальное окно).',e:[-1.6,-1.1,-.6],cam:'right'},
+VII:{c:'#3f6fc4',n:'Сегмент VII',s:'Правая задняя секция, верхний',b:'Спереди — правая печёночная вена, снизу — уровень правой воротной вены, сверху — диафрагма.',v:'Верхняя ветвь P7 правой задней воротной вены.',u:'Высокий межрёберный доступ по средней или задней подмышечной линии. Поддиафрагмальный участок легко пропустить.',e:[-1.6,.9,-.8],cam:'right'},
+VIII:{c:'#b3d455',n:'Сегмент VIII',s:'Правая передняя секция, верхний',b:'Медиально — срединная печёночная вена, латерально — правая, снизу — уровень правой воротной вены.',v:'Верхняя ветвь P8 правой передней воротной вены.',u:'Субкостально с сильным наклоном вверх на вдохе: между правой и срединной венами под куполом диафрагмы.',e:[-.9,1.3,.8],cam:'front'}};
+const BND={
+M:{n:'Срединная плоскость (линия Кантли)',t:'Правая и левая доли',d:'V и VIII справа, IVa и IVb слева.',l:'Срединная печёночная вена. По поверхности — от ложа жёлчного пузыря к НПВ.',u:'Косой субкостальный скан: прямая от жёлчного пузыря к НПВ по ходу срединной вены.',cam:'front'},
+R:{n:'Плоскость правой печёночной вены',t:'Правая передняя и задняя секции',d:'V и VIII спереди, VI и VII сзади.',l:'Правая печёночная вена. На поверхности ориентира нет.',u:'Субкостальный скан через слияние вен. При крупной нижней правой печёночной вене основная вена может быть короткой, и граница внизу менее надёжна.',cam:'right'},
+U:{n:'Умбиликальная щель',t:'Левая медиальная и латеральная секции',d:'IVa и IVb справа, II и III слева.',l:'Круглая связка и умбиликальная часть левой воротной вены. На диафрагмальной поверхности — линия серповидной связки.',u:'Поперечный скан в эпигастрии: эхогенная круглая связка, рядом умбиликальная часть воротной вены.',cam:'front'},
+L:{n:'Плоскость левой печёночной вены',t:'Граница II и III',d:'II сзади и сверху, III спереди и снизу.',l:'Левая печёночная вена. У самого Куино эта плоскость отделяла II от III и IV; в практике границей с IV служит умбиликальная щель.',u:'Косой эпигастральный скан: вена идёт между ветвями P2 и P3.',cam:'top'},
+T:{n:'Уровень правой воротной вены',t:'Верхние и нижние сегменты справа',d:'VII и VIII сверху, VI и V снизу.',l:'Правая ветвь воротной вены и её деление. Это условная плоскость, а не анатомическая щель.',u:'Найдите правую ветвь воротной вены: сегменты выше неё — VII и VIII, ниже — VI и V.',cam:'front'},
+Q:{n:'Уровень левой воротной вены',t:'Граница IVa и IVb',d:'IVa сверху, IVb снизу.',l:'Левая ветвь воротной вены. Плоскость условная.',u:'Наклоняйте датчик в поперечном скане: над левой воротной веной — IVa, под ней — IVb.',cam:'front'},
+C:{n:'Граница хвостатой доли',t:'Сегмент I и остальная печень',d:'I сзади, II и IV спереди, справа — переход в правую долю.',l:'Щель венозной связки, ворота печени и НПВ. Справа чёткой наружной границы нет.',u:'Продольный скан по НПВ: тонкая эхогенная линия венозной связки кпереди от сегмента I.',cam:'back'}};
+const VES={
+hv:{n:'Печёночные вены',c:'#2f7de0',t:'Правая, срединная, левая',d:'Идут между сегментами и служат вертикальными границами. Впадают в НПВ под диафрагмой. Стенки на УЗИ тонкие, малоэхогенные.'},
+pv:{n:'Воротная вена',c:'#b04be0',t:'Ствол, правая и левая ветви',d:'Ветви входят в центр каждого сегмента. Уровень деления задаёт границу верхних и нижних сегментов. Стенки на УЗИ эхогенные.'},
+ivc:{n:'Нижняя полая вена',c:'#1d5bb0',t:'НПВ',d:'Лежит в борозде на задней поверхности. К ней сходятся плоскости трёх печёночных вен.'},
+gb:{n:'Жёлчный пузырь',c:'#2e9e62',t:'Нижняя точка линии Кантли',d:'Ложе лежит между IVb и V на висцеральной поверхности.'},
+lt:{n:'Круглая связка',c:'#efe3c4',t:'Облитерированная пупочная вена',d:'Лежит в умбиликальной щели между IVb и III. При портальной гипертензии здесь ищут реканализованную параумбиликальную вену.'}};
+
+/* ===== Форма. см: x — влево пациента, y — вверх, z — вперёд ===== */
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k/4},smax=(a,b,k)=>-smin(-a,-b,k);
+const ell=(x,y,z,c,r)=>{const a=(x-c[0])/r[0],b=(y-c[1])/r[1],d=(z-c[2])/r[2],k=Math.hypot(a,b,d);const g=Math.hypot(a/r[0],b/r[1],d/r[2]);return g<1e-6?-Math.min(...r):k*(k-1)/g};
+const cap=(x,y,z,a,b,r)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],p=[x-a[0],y-a[1],z-a[2]];const t=Math.max(0,Math.min(1,(p[0]*d[0]+p[1]*d[1]+p[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2)));return Math.hypot(p[0]-d[0]*t,p[1]-d[1]*t,p[2]-d[2]*t)-r};
+const sig=t=>1/(1+Math.exp(-t));
+const visc=(x,z)=>{const e=-8+(x+10)*.44-.5*Math.sin((x+4)*.35),s=.2+.2*sig((x+2)*.9);return e+(5-z)*s+1.3*Math.exp(-((x-.2)**2)/5-((z+1.2)**2)/4)+1.1*Math.exp(-((x+6)**2)/9-((z+4)**2)/7)};
+const liver=(x,y,z)=>{
+ let d=smin(ell(x,y,z,[-4,-.6,-.8],[7.4,8.2,6.6]),ell(x,y,z,[2.8,3,1],[7.6,3.6,4.6]),3.2);
+ d=smax(d,(visc(x,z)-y)*.9,1.3);
+ d=smax(d,-cap(x,y,z,[.1,-9,-6.9],[.1,9,-5.7],1.2),.6);
+ d=smax(d,-cap(x,y,z,[2.7,.3,2.4],[2.6,-3,7],.55),.6);
+ d=smax(d,-cap(x,y,z,[-1.3,-2,-.6],[-2.9,-5.3,5],.95),.7);
+ return d+.05*Math.sin(x*.9+1)*Math.sin(z*.8)};
+const AX=[.1,-5.4];
+const vert=(a,to,amp,ph)=>{const l=Math.hypot(to[0]-a[0],to[1]-a[1]),dx=(to[0]-a[0])/l,dz=(to[1]-a[1])/l,nx=-dz,nz=dx,w=(r,y)=>amp*Math.sin(y*.45+ph)*Math.min(1,Math.max(0,r/5));
+ return{f:(x,y,z)=>(x-a[0])*nx+(z-a[1])*nz-w((x-a[0])*dx+(z-a[1])*dz,y),pt:(r,y)=>[a[0]+dx*r+nx*w(r,y),y,a[1]+dz*r+nz*w(r,y)],u:[-3,17],v:[-10,9]}};
+const PL={M:vert(AX,[-2.9,4.8],.35,0),R:vert(AX,[-9.4,2.2],.45,1),U:vert([2,-4.6],[2.75,5],.15,2),
+T:{f:(x,y,z)=>.5+.05*(x+5)+.25*Math.sin(x*.5+z*.3)-y,pt:(u,v)=>[u,.5+.05*(u+5)+.25*Math.sin(u*.5+v*.3),v],u:[-12,4],v:[-9,8]},
+Q:{f:(x,y,z)=>1.7+.2*Math.sin(x*.7)-.06*z-y,pt:(u,v)=>[u,1.7+.2*Math.sin(u*.7)-.06*v,v],u:[-6,6],v:[-9,8]}};
+const zL=(x,y)=>.4+.4*(x-4)+1.1*(y-4);
+PL.L={f:(x,y,z)=>(z-zL(x,y))*.65,pt:(u,v)=>[u,v,zL(u,v)],u:[0,12],v:[-4,8]};
+const CC=[1.15,1.9,-4.3],CR=[2.15,3.7,2.35];
+PL.C={f:(x,y,z)=>ell(x,y,z,CC,CR),pt:(u,v)=>{const s=Math.sin(v);return[CC[0]+CR[0]*s*Math.cos(u),CC[1]+CR[1]*Math.cos(v),CC[2]+CR[2]*s*Math.sin(u)]},u:[0,Math.PI*2],v:[.001,Math.PI-.001],n:[70,46]};
+/* знаки сторон определяем по пробным точкам */
+const sg=(k,p)=>Math.sign(PL[k].f(...p));
+const left=sg('M',[3,2,2]),ant=sg('R',[-3,2,5]),lat=sg('U',[7,3,1]);
+const up=-1,post=-1;
+const REG={I:[['C',-1]],II:[['C',1],['M',left],['U',lat],['L',post]],III:[['C',1],['M',left],['U',lat],['L',1]],
+IVa:[['C',1],['M',left],['U',-lat],['Q',up]],IVb:[['C',1],['M',left],['U',-lat],['Q',1]],
+V:[['C',1],['M',-left],['R',ant],['T',1]],VIII:[['C',1],['M',-left],['R',ant],['T',up]],
+VI:[['C',1],['M',-left],['R',-ant],['T',1]],VII:[['C',1],['M',-left],['R',-ant],['T',up]]};
+const LIM={M:[['C',1]],R:[['C',1],['M',-left]],U:[['C',1],['M',left]],L:[['C',1],['M',left],['U',lat]],T:[['C',1],['M',-left]],Q:[['C',1],['M',left],['U',-lat]],C:[]};
+
+/* ===== Сетка ===== */
+const grad=(f,x,y,z)=>{const e=.04,a=f(x+e,y,z)-f(x-e,y,z),b=f(x,y+e,z)-f(x,y-e,z),c=f(x,y,z+e)-f(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l,l/(2*e)]};
+/* surface nets → массив треугольников, вершина = [x,y,z,nx,ny,nz] */
+function nets(f,lo,hi,h){
+ const N=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=N,F=new Float32Array(X*Y*Z),id=(i,j,k)=>i+X*(j+Y*k);
+ for(let k=0;k<Z;k++)for(let j=0;j<Y;j++)for(let i=0;i<X;i++)F[id(i,j,k)]=f(lo[0]+i*h,lo[1]+j*h,lo[2]+k*h);
+ const V=new Map(),vt=(i,j,k)=>{const q=id(i,j,k);let r=V.get(q);if(r)return r;let s=[0,0,0],n=0;
+  for(let a=0;a<8;a++)for(let b=0;b<3;b++)if(!(a>>b&1)){const c=a|1<<b,g=m=>F[id(i+(m&1),j+(m>>1&1),k+(m>>2&1))],A=g(a),B=g(c);if(A<0!==B<0){const t=A/(A-B),p=[a&1,a>>1&1,a>>2&1];p[b]+=t;s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];n++}}
+  let p=[lo[0]+(i+s[0]/n)*h,lo[1]+(j+s[1]/n)*h,lo[2]+(k+s[2]/n)*h],g;
+  for(let t=0;t<3;t++){g=grad(f,...p);const d=Math.max(-h,Math.min(h,f(...p)/Math.max(g[3],.3)))*.8;p=[p[0]-g[0]*d,p[1]-g[1]*d,p[2]-g[2]*d]}
+  g=grad(f,...p);r=[...p,g[0],g[1],g[2]];V.set(q,r);return r};
+ const T=[],st=[[1,0,0],[0,1,0],[0,0,1]];
+ for(let k=1;k<Z-1;k++)for(let j=1;j<Y-1;j++)for(let i=1;i<X-1;i++){const A=F[id(i,j,k)]<0;for(let a=0;a<3;a++){const s=st[a];if(A===F[id(i+s[0],j+s[1],k+s[2])]<0)continue;
+  const u=st[(a+1)%3],w=st[(a+2)%3],c=(m,n)=>vt(i-m*u[0]-n*w[0],j-m*u[1]-n*w[1],k-m*u[2]-n*w[2]);
+  const q=[c(0,0),c(1,0),c(1,1),c(0,1)];if(!A)q.reverse();T.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}}
+ return T}
+/* отсечение: оставить f<=0; edge — куда складывать отрезки среза */
+function clip(T,f,edge){const o=[];for(const t of T){const d=t.map(p=>f(p[0],p[1],p[2]));const n=(d[0]<=0)+(d[1]<=0)+(d[2]<=0);if(n===3){o.push(t);continue}if(!n)continue;
+ const P=[],E=[];for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],A=d[i],B=d[(i+1)%3];if(A<=0)P.push(a);if(A<=0!==B<=0){const s=A/(A-B),m=a.map((v,q)=>v+(b[q]-v)*s);P.push(m);E.push(m)}}
+ for(let i=2;i<P.length;i++)o.push([P[0],P[i-1],P[i]]);if(edge)edge.push(E)}return o}
+const lim=(T,list)=>list.reduce((t,[k,s])=>clip(t,(x,y,z)=>-s*PL[k].f(x,y,z)),T);
+function sheet(k){const p=PL[k],[a,b]=p.u,[c,d]=p.v,[n,m]=p.n||[Math.round((b-a)/.3),Math.round((d-c)/.3)],G=[];
+ for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const q=p.pt(a+(b-a)*i/n,c+(d-c)*j/m);G.push([...q,...grad(p.f,...q).slice(0,3)])}
+ const T=[];for(let j=0;j<m;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i;T.push([G[q],G[q+1],G[q+n+2]],[G[q],G[q+n+2],G[q+n+1]])}return T}
+const geo=(T,flip=1)=>{const P=new Float32Array(T.length*9),N=new Float32Array(T.length*9);let q=0;
+ for(const t of T){const[a,b,c]=t,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  const o=((u[1]*v[2]-u[2]*v[1])*a[3]+(u[2]*v[0]-u[0]*v[2])*a[4]+(u[0]*v[1]-u[1]*v[0])*a[5])*flip;
+  for(const p of o<0?[a,c,b]:[a,b,c]){P[q]=p[0];P[q+1]=p[1];P[q+2]=p[2];N[q]=p[3]*flip;N[q+1]=p[4]*flip;N[q+2]=p[5]*flip;q+=3}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));return g};
+/* линия на поверхности из отрезков: трёхгранные призмы */
+function lineGeo(E,r){const T=[];for(const[a,b]of E){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d);if(l<.004)continue;const D=d.map(v=>v/l),h=Math.abs(D[1])<.8?[0,1,0]:[1,0,0];
+ let u=[D[1]*h[2]-D[2]*h[1],D[2]*h[0]-D[0]*h[2],D[0]*h[1]-D[1]*h[0]];const m=Math.hypot(...u);u=u.map(v=>v/m);const w=[D[1]*u[2]-D[2]*u[1],D[2]*u[0]-D[0]*u[2],D[0]*u[1]-D[1]*u[0]],K=6,e=r*.5;
+ const R=(p,i,s)=>{const c=Math.cos(i/K*6.2832),z=Math.sin(i/K*6.2832),n=u.map((v,q)=>v*c+w[q]*z);return[p[0]+n[0]*r+D[0]*e*s,p[1]+n[1]*r+D[1]*e*s,p[2]+n[2]*r+D[2]*e*s,...n]};
+ for(let i=0;i<K;i++){const A=R(a,i,-1),B=R(a,i+1,-1),C=R(b,i+1,1),F=R(b,i,1);T.push([A,B,C],[A,C,F])}}return geo(T)}
+
+/* ===== Сцена ===== */
+let R3,scene,cam,ray,segM={},bndM={},vesG={},pick=[];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const st={sel:null,ves:false,bnd:true,num:false,ex:0,exT:0,pin:null,pinSeg:null};
+const DIR={front:[-.12,.12],right:[-1.25,.1],top:[0,1.05],back:[2.95,-.05],bottom:[.05,-1.0],left:[1.2,.1]};
+const VN={front:'Спереди',right:'Справа',left:'Слева',top:'Сверху',bottom:'Снизу',back:'Сзади'};
+const o={th:-.3,ph:.16,r:36,tth:-.3,tph:.16,tr:36};
+const CEN=[-.9,.2,-.4];
+function tube(p,r0,r1,m){const c=new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q))),n=p.length*9,g=new THREE.TubeGeometry(c,n,1,12),a=g.attributes.position,v=new THREE.Vector3();
+ for(let i=0;i<=n;i++){const q=c.getPointAt(i/n),r=r0+(r1-r0)*i/n;for(let j=0;j<=12;j++){const k=i*13+j;v.fromBufferAttribute(a,k).sub(q).multiplyScalar(r).add(q);a.setXYZ(k,v.x,v.y,v.z)}}
+ const x=new THREE.Group();x.add(new THREE.Mesh(g,m));for(const[t,r]of[[0,r0],[1,r1]]){const s=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);s.position.copy(c.getPointAt(t));x.add(s)}return x}
+function build(){
+ R3=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});R3.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,1,200);ray=new THREE.Raycaster();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x41666a,1.7));
+ const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(-8,14,16);cam.add(key);const fil=new THREE.DirectionalLight(0xbfe9ff,.6);fil.position.set(14,-6,6);cam.add(fil);scene.add(cam);
+ const L=nets(liver,[-12.6,-9.8,-8.6],[11.8,9.2,7.4],.3);
+ const inL=(x,y,z)=>liver(x,y,z),SH={};
+ for(const k in PL){const e=[];SH[k]=clip(sheet(k),inL);
+  const T=lim(clip(sheet(k),(x,y,z)=>liver(x,y,z)-.03,e),LIM[k]);
+  const ok=p=>LIM[k].every(([q,s])=>s*PL[q].f(p[0],p[1],p[2])>-.03),E=e.filter(s=>s.length===2&&ok(s[0])&&ok(s[1]));
+  const ln=new THREE.Mesh(lineGeo(E,.075),new THREE.MeshBasicMaterial({color:0xfdf6ec}));
+  const hit=new THREE.Mesh(lineGeo(E,.28),new THREE.MeshBasicMaterial({visible:false}));
+  const sh=new THREE.Mesh(geo(T),new THREE.MeshStandardMaterial({color:0xffe08a,roughness:.7,side:THREE.DoubleSide,transparent:true,opacity:.75,depthWrite:false}));
+  hit.userData=ln.userData=sh.userData={k:'b',id:k};sh.visible=false;sh.renderOrder=3;
+  const mid=E.length?E.reduce((a,s)=>[a[0]+s[0][0],a[1]+s[0][1],a[2]+s[0][2]],[0,0,0]).map(v=>v/E.length):[0,0,0];
+  bndM[k]={ln,hit,sh,E,mid};scene.add(ln,hit,sh);pick.push(hit,sh)}
+ for(const k in REG){const T=lim(L,REG[k]);let caps=[];
+  const col=new THREE.Color(SEG[k].c),mat=new THREE.MeshStandardMaterial({color:col,roughness:.5,metalness:.02,emissive:col,emissiveIntensity:0});
+  const g=new THREE.Group(),out=new THREE.Mesh(geo(T),mat);
+  const cm=mat.clone();cm.color.multiplyScalar(.82);cm.side=THREE.DoubleSide;cm.polygonOffset=true;cm.polygonOffsetFactor=1;cm.polygonOffsetUnits=1;const cg=new THREE.Group();
+  for(const[q,s]of REG[k]){const c=lim(SH[q],REG[k].filter(r=>r[0]!==q));if(c.length)cg.add(new THREE.Mesh(geo(c,-s),cm))}
+  g.add(out,cg);g.traverse(m=>m.userData={k:'s',id:k});scene.add(g);pick.push(out,...cg.children);
+  const ps=T.map(t=>t[0]);let c=[0,0,0],W=0;for(const t of T){const u=[0,1,2].map(i=>t[1][i]-t[0][i]),v=[0,1,2].map(i=>t[2][i]-t[0][i]),w=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);W+=w;for(let i=0;i<3;i++)c[i]+=t[0][i]*w}c=c.map(v=>v/W);
+  const near=ps.reduce((b,p)=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]);return d<b[0]?[d,p]:b},[1e9,null])[1];
+  segM[k]={g,out,cg,mat,cm,a:near,pts:ps.filter((_,i)=>i%9===0),op:1}}
+ /* сосуды */
+ const mt=c=>new THREE.MeshStandardMaterial({color:c,roughness:.38}),M=PL.M.pt,Rr=PL.R.pt,Lp=(x,y)=>[x,y,zL(x,y)];
+ const hv=mt(VES.hv.c),pv=mt(VES.pv.c),add=(k,...m)=>{const g=vesG[k]||(vesG[k]=new THREE.Group());g.add(...m)};
+ add('hv',tube([[.1,6,-5.2],M(1.6,5.4),M(4,3.9),M(6.6,1.4),M(8.6,-1.6)],.55,.16,hv),tube([[-.2,5.8,-5.3],Rr(2.2,5.3),Rr(5,3.6),Rr(7.4,.4),Rr(8.6,-3)],.6,.16,hv),tube([[.4,6,-5],[1.6,5.6,-3.4],Lp(3.6,4.7),Lp(5.8,4),Lp(8,3.4)],.5,.13,hv),
+  tube([M(4.4,3.6),[-3.6,2.6,1.4],[-4.6,1.6,3]],.2,.08,hv),tube([M(5.4,2.6),[-.4,1.6,2],[.6,.9,3.4]],.2,.08,hv),tube([Rr(5.4,3),[-6.6,2.2,-3.2],[-7.6,1.2,-4]],.2,.08,hv));
+ const bif=[-.5,.2,-1.5];
+ add('pv',tube([[2.6,-6.5,-2.6],[1.3,-3,-2.3],bif],.62,.62,pv),tube([bif,[-1.8,.5,-1.2],[-3.1,.6,-.8]],.55,.46,pv),
+  tube([[-3.1,.6,-.8],[-4,.7,.9],[-4.6,2.6,1.9],[-4.8,4.8,2.3]],.4,.13,pv),tube([[-4,.7,.9],[-4.7,-1,2.2],[-5.2,-3.6,3]],.34,.12,pv),
+  tube([[-3.1,.6,-.8],[-4.8,.6,-2.4],[-6.4,2.2,-3.4],[-7,4.2,-3.4]],.4,.12,pv),tube([[-4.8,.6,-2.4],[-6.6,-1.2,-2.7],[-7.4,-3.6,-2.2]],.34,.12,pv),
+  tube([bif,[1,1.2,-1.1],[2.3,1.8,.2],[2.75,1.6,2.6]],.5,.4,pv),tube([[2.2,1.8,0],[4,2.9,-1.4],[6.2,3.7,-1.6]],.28,.1,pv),tube([[2.75,1.6,2.5],[4.4,1.7,3],[6.8,2.4,2.8]],.28,.1,pv),
+  tube([[2.7,1.65,1.8],[1.5,2.9,2.3],[.4,4.3,2.2]],.26,.1,pv),tube([[2.7,1.6,2.4],[1.4,.6,3.2],[.3,-.9,3.9]],.26,.1,pv),tube([[.6,1,-1.3],[.9,1.6,-2.8],[1.2,2.4,-3.9]],.18,.09,pv));
+ add('ivc',tube([[.1,-5.2,-6.6],[.1,0,-6.35],[.1,5,-5.9],[.1,7.3,-5.7]],.85,.95,mt(VES.ivc.c)));
+ add('gb',tube([[-1,-1.1,-1.6],[-1.3,-1.9,-.4],[-2,-3.4,2],[-2.9,-5.1,4.7]],.3,1.05,mt(VES.gb.c)));
+ add('lt',tube([[2.75,1.4,2.8],[2.7,-.6,4.2],[2.6,-3.6,6.2],[2.5,-6,6.8]],.2,.16,mt(VES.lt.c)));
+ for(const k in vesG){vesG[k].traverse(m=>{m.userData={k:'v',id:k};if(m.isMesh)pick.push(m)});scene.add(vesG[k])}
+}
+/* ===== Состояние → вид ===== */
+function look(){
+ const s=st.sel,inner=st.ves||(s&&s.k==='b')||(s&&s.k==='v'&&(s.id==='hv'||s.id==='pv')),ex=st.ex>.01;
+ for(const k in segM){const m=segM[k],me=s&&s.k==='s'&&s.id===k,dim=s&&s.k==='s'&&!me;
+  const op=me?(st.ves?.72:1):dim?.24:s&&s.k==='b'?.2:inner?.27:1;
+  for(const q of[m.mat,m.cm]){q.transparent=op<1;q.opacity=op;q.depthWrite=op===1;q.needsUpdate=true;q.emissiveIntensity=me?.22:op<1?.1:0}
+  m.cg.visible=ex&&op>.5||!!me;m.out.renderOrder=op<1?2:0}
+ for(const k in bndM){const b=bndM[k],me=s&&s.k==='b'&&s.id===k;b.ln.visible=(st.bnd||me)&&!ex;b.hit.visible=b.ln.visible;b.sh.visible=!!me&&!ex;b.ln.material.color.set(me?0xffe08a:0xfdf6ec)}
+ for(const k of['hv','pv'])vesG[k].visible=inner||ex||!!s&&s.k==='s';
+ for(const k in vesG)vesG[k].children.forEach(g=>g.children.forEach(m=>{const h=s&&s.k==='v'&&s.id===k;m.material.emissive.set(h?m.material.color:0);m.material.emissiveIntensity=h?.45:0}));
+ $('bVes').setAttribute('aria-pressed',st.ves);$('bBnd').setAttribute('aria-pressed',st.bnd);$('bNum').setAttribute('aria-pressed',st.num);
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!s&&b.dataset.k===s.k&&b.dataset.id===s.id));
+ need=true}
+const dl=a=>'<dl style="margin:0">'+a.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')+'</dl>';
+function text(){const s=st.sel,h=$('info');
+ if(!s){h.innerHTML='<h2>Восемь сегментов, семь границ</h2><p class="sub">IV сегмент разделён на IVa и IVb.</p><p>Нажмите на цветной сегмент, белую линию границы, сосуд или жёлчный пузырь — на модели появится подпись, здесь — описание и ориентиры на УЗИ.</p><p>Три печёночные вены делят печень на секции по вертикали, уровень ветвей воротной вены — на верхние и нижние сегменты.</p>';$('tag').hidden=true;return}
+ const d=s.k==='s'?SEG[s.id]:s.k==='b'?BND[s.id]:VES[s.id];
+ h.innerHTML=s.k==='s'?`<h2><i class="dot" style="display:inline-block;background:${d.c};margin-right:10px"></i>${d.n}</h2><p class="sub">${d.s}</p>`+dl([['Границы',d.b],['Кровоснабжение и отток',d.v],['На УЗИ',d.u]]):
+ s.k==='b'?`<h2>${d.n}</h2><p class="sub">${d.t}</p>`+dl([['Разделяет',d.d],['Ориентир',d.l],['На УЗИ',d.u]]):`<h2>${d.n}</h2><p class="sub">${d.t}</p><p>${d.d}</p>`;
+ $('tag').innerHTML=d.n+`<div style="font-weight:400;font-size:13px">${s.k==='b'?d.d:s.k==='s'?d.s:d.t}</div>`;$('tag').hidden=false;$('info').parentNode.scrollTop=0}
+function select(k,id,pin,fly){
+ if(!k){st.sel=null;st.pin=null}else{st.sel={k,id};
+  if(k==='b')setEx(0);
+  if(pin){st.pin=pin}else{const V=(...a)=>new THREE.Vector3(...a);if(k==='s')st.pin=V(...segM[id].a.slice(0,3));else if(k==='b'){const D=dirOf(fly||'front'),b=bndM[id];let bs=-1e9,bp=b.mid;for(const[p]of b.E){const q=p[0]*D[0]+p[1]*D[1]+p[2]*D[2]-.35*Math.hypot(p[0]-b.mid[0],p[1]-b.mid[1],p[2]-b.mid[2]);if(q>bs){bs=q;bp=p}}st.pin=V(...bp.slice(0,3))}
+   else st.pin=V(...{hv:PL.M.pt(4,3.9),pv:[-.5,.2,-1.5],ivc:[.1,-4,-7.3],gb:[-2.9,-5.1,4.7],lt:[2.6,-3.6,6.2]}[id])}
+  if(fly)view(fly)}
+ text();look();$('hint').hidden=true}
+const dirOf=n=>{const[t,p]=DIR[n];return[Math.sin(t)*Math.cos(p),Math.sin(p),Math.cos(t)*Math.cos(p)]};
+function view(n){let t=DIR[n][0];while(t-o.th>Math.PI)t-=2*Math.PI;while(t-o.th<-Math.PI)t+=2*Math.PI;o.tth=t;o.tph=DIR[n][1];need=true}
+function setEx(v){st.exT=v;$('ex').value=v*100;need=true}
+
+/* ===== Кадр ===== */
+let need=true,W=0,H=0;
+const proj=v=>{const q=v.clone().project(cam);return[(q.x+1)*W/2,(1-q.y)*H/2]};
+const offs=k=>new THREE.Vector3(...SEG[k].e).multiplyScalar(st.ex*2.3);
+function size(){const b=$('stage').getBoundingClientRect();W=b.width;H=b.height;R3.setSize(W,H,false);cam.aspect=W/H;
+ const pad=W<700?118:120;cam.setViewOffset(W,H,0,pad*.28,W,H);cam.updateProjectionMatrix();need=true}
+const fit=()=>{const h=Math.tan(16*Math.PI/180);return Math.max(12.2/(h*W/H),10.2/(h*Math.max(.45,(H-150)/H)))};
+let zoom=1;
+function draw(){
+ let mv=false;const e=still?1:.16;for(const[a,b]of[['th','tth'],['ph','tph']]){const d=o[b]-o[a];if(Math.abs(d)>.0008){o[a]+=d*e;mv=true}else o[a]=o[b]}
+ const dx=st.exT-st.ex;if(Math.abs(dx)>.002){const was=st.ex>.01;st.ex+=dx*(still?1:.2);if(was!==st.ex>.01)look();mv=true}else if(dx){st.ex=st.exT;look()}
+ if(!mv&&!need)return;need=mv;
+ const r=fit()*zoom*(1+st.ex*.3),D=[Math.sin(o.th)*Math.cos(o.ph),Math.sin(o.ph),Math.cos(o.th)*Math.cos(o.ph)];
+ cam.position.set(CEN[0]+D[0]*r,CEN[1]+D[1]*r,CEN[2]+D[2]*r);cam.lookAt(...CEN);cam.updateMatrixWorld();
+ for(const k in segM)segM[k].g.position.copy(offs(k));
+ R3.render(scene,cam);
+ /* подпись */
+ const t=$('tag'),on=!t.hidden&&st.pin;$('lead').style.display=$('pin').style.display=on?'':'none';
+ if(on){const p=st.pin.clone();if(st.sel.k==='s')p.add(offs(st.sel.id));const[x,y]=proj(p),w=t.offsetWidth,h=t.offsetHeight,rt=x<W*.5;
+  let X=rt?x-w-46:x+46,Y=y-h-34;if(X<8)X=Math.min(W-w-8,Math.max(8,rt?8:X));if(X+w>W-8)X=W-w-8;const top=W<700?72:84;if(Y<top)Y=y+34<H-h-120?y+34:top;
+  t.style.transform=`translate(${X}px,${Y}px)`;const lx=Math.max(X+8,Math.min(X+w-8,x)),ly=y<Y?Y:y>Y+h?Y+h:y;
+  const l=$('lead');l.setAttribute('x1',x);l.setAttribute('y1',y);l.setAttribute('x2',lx);l.setAttribute('y2',ly);$('pin').setAttribute('cx',x);$('pin').setAttribute('cy',y)}
+ /* номера: центр видимой части сегмента */
+ for(const k in segM){const n=segM[k].num;if(!st.num){n.hidden=true;continue}const f=offs(k),v=new THREE.Vector3();let s=[0,0],c=0;
+  const pts=[];for(const p of segM[k].pts)if((cam.position.x-p[0]-f.x)*p[3]+(cam.position.y-p[1]-f.y)*p[4]+(cam.position.z-p[2]-f.z)*p[5]>0){v.set(p[0],p[1],p[2]).add(f);const q=proj(v);pts.push([q[0],q[1],v.clone()]);s[0]+=q[0];s[1]+=q[1];c++}
+  n.hidden=true;if(c<6)continue;s=s.map(a=>a/c);pts.sort((a,b)=>Math.hypot(a[0]-s[0],a[1]-s[1])-Math.hypot(b[0]-s[0],b[1]-s[1]));
+  for(let i=0;i<pts.length;i+=Math.ceil(pts.length/8)){const q=pts[i],d=q[2].clone().sub(cam.position),l=d.length();ray.set(cam.position,d.normalize());const h=ray.intersectObjects(outs,false)[0];if(h&&h.object.userData.id===k&&h.distance>l-.4){n.hidden=false;n.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-50%)`;break}}}
+ /* оси */
+ const m=cam.matrixWorldInverse.elements,A=[['Л',1,0,0],['П',-1,0,0],['В',0,1,0],['Н',0,-1,0],['Пер',0,0,1],['Зад',0,0,-1]].map(([n,x,y,z])=>[n,m[0]*x+m[4]*y+m[8]*z,-(m[1]*x+m[5]*y+m[9]*z),m[2]*x+m[6]*y+m[10]*z]);
+ $('axes').innerHTML=A.map(([n,x,y,z])=>{const l=Math.hypot(x,y),op=z<-.3?.45:1;return l<.3?'':`<g opacity="${op}"><line x2="${x*26}" y2="${y*26}" stroke="#b5d3d3" stroke-width="2"/><text x="${x*39}" y="${y*39+5}" text-anchor="middle" fill="#f3fbfa" font-weight="600">${n}</text></g>`}).join('')}
+let outs=[];
+function loop(){draw();requestAnimationFrame(loop)}
+
+/* ===== Управление ===== */
+$('views').innerHTML=Object.keys(VN).map(k=>`<button data-v="${k}">${VN[k]}</button>`).join('');
+$('segs').innerHTML=Object.keys(SEG).map(k=>`<button data-k="s" data-id="${k}" aria-pressed="false"><i class="dot" style="background:${SEG[k].c}"></i>${k}</button>`).join('');
+$('bnds').innerHTML=Object.keys(BND).map(k=>`<button data-k="b" data-id="${k}" aria-pressed="false">${BND[k].n}</button>`).join('');
+$('vess').innerHTML=Object.keys(VES).map(k=>`<button data-k="v" data-id="${k}" aria-pressed="false">${VES[k].n}</button>`).join('');
+text();
+const VC={hv:'front',pv:'front',ivc:'back',gb:'bottom',lt:'front'};
+function start(){
+ try{build()}catch(e){console.error(e);$('hint').textContent='Не удалось запустить 3D: браузер не поддерживает WebGL. Описания справа доступны.';return}
+ outs=Object.values(segM).map(m=>m.out);
+ for(const k in segM){const n=document.createElement('div');n.className='num';n.textContent=k;n.hidden=true;$('nums').append(n);segM[k].num=n}
+ $('hint').textContent='Нажмите на сегмент или белую линию границы. Модель можно вращать.';
+ const ro=new ResizeObserver(size);ro.observe($('stage'));size();look();
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){view(b.dataset.v);zoom=1}
+  if(b.dataset.k){const{k,id}=b.dataset;if(st.sel&&st.sel.k===k&&st.sel.id===id)select();else select(k,id,null,k==='s'?SEG[id].cam:k==='b'?BND[id].cam:VC[id])}});
+ $('bVes').onclick=()=>{st.ves=!st.ves;look()};$('bBnd').onclick=()=>{st.bnd=!st.bnd;look()};$('bNum').onclick=()=>{st.num=!st.num;look()};
+ $('ex').oninput=e=>{st.exT=e.target.value/100;if(st.exT>0&&st.sel&&st.sel.k==='b')select();need=true};
+ const c=$('gl'),pt=new Map();let mvd=0,pd=0;
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(!pt.size)mvd=0;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);mvd=99}};
+ c.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);
+  if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom=Math.max(.4,Math.min(1.8,zoom*pd/d));pd=d}else if(mvd>5){o.tth-=dx*.008;o.tph=Math.max(-1.45,Math.min(1.45,o.tph+dy*.008));o.th=o.tth;o.ph=o.tph}need=true};
+ const up2=e=>{const had=pt.delete(e.pointerId);if(!had||pt.size||mvd>5||e.type!=='pointerup')return;const b=c.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const vis=x=>{for(;x;x=x.parent)if(!x.visible)return false;return true};
+  const hs=ray.intersectObjects(pick.filter(vis),false);let h=hs[0];
+  if(!h)return select();
+  /* сосуд внутри прозрачной печени доступен, если включены сосуды */
+  if(st.ves&&h.object.userData.k==='s'){const v=hs.find(q=>q.object.userData.k==='v');if(v)h=v}
+  const{k,id}=h.object.userData,p=h.point.clone();if(k==='s')p.sub(offs(id));
+  if(st.sel&&st.sel.k===k&&st.sel.id===id)return select();select(k,id,p)};
+ c.onpointerup=c.onpointercancel=up2;
+ c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(1.8,zoom*Math.exp(e.deltaY*.001)));need=true},{passive:false});
+ addEventListener('keydown',e=>{if(e.key==='Escape')select()});
+ loop()}
+if(window.THREE)setTimeout(start,30);else $('hint').textContent='Библиотека 3D не загрузилась. Обновите страницу.';
+}
+</script>
+<script src="offline.js"></script>
+</body></html>
