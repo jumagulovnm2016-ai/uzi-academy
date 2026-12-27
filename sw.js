@@ -1,7 +1,7 @@
 // Тесты по УЗ-диагностике — офлайн-режим. Файл sw.js собирается из sw.template.js командой: python3 build-sw.py
 // Страницы: сначала сеть (обновления приходят сразу), без сети — из кэша.
 // Результаты в Telegram: без сети ставятся в очередь и отправляются при появлении связи.
-const VERSION = '20261224-133630';
+const VERSION = '20261227-225625';
 const CACHE = 'academy-' + VERSION;
 const FONTS = 'academy-fonts';
 // Не стираются при обновлении сайта: библиотеки (версия в имени файла) и руководства (по отпечатку содержимого)
@@ -64,6 +64,7 @@ const PRECACHE = [
  "./uro-guess.html",
  "./uterus-adnexa.html",
  "./uterus-quiz.html",
+ "./uterus-scar-3d.html",
  "./viewer.html",
  "./pc/",
  "./pomoshnik/",

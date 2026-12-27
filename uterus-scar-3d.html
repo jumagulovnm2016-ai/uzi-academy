@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru" class="acad-locked"><head><meta charset="utf-8">
+<title>Рубец на матке: 3D-модель</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#051f26);--ink:light-dark(#0b2a31,#e9f4f4);--mut:light-dark(#4b666c,#a2bcc0);--soft:light-dark(#e6f3f2,#0b323b);--line:light-dark(#bcd6d6,#1f4d57);--teal:light-dark(#00707a,#5fd0d3);--hot:light-dark(#c22f4b,#ff8096);--stage:#063641}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:18px 0 4px;font-weight:700}h2{font-size:clamp(22px,3.4vw,30px);line-height:1.1;margin:0 0 12px}h3{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 10px;max-width:68ch}.mut{color:var(--mut)}small,.sm{font-size:13.5px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.acad-locked body > *:not([role=dialog]){visibility:hidden}
+:root{--paper:var(--bg);--muted:var(--mut);--navy:var(--teal)}
+.home{display:inline-block;padding:10px 0;margin-top:6px;color:var(--mut)}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7b83">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head><body>
+
+<style>
+.pick{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 12px;max-width:1240px;margin:auto;scrollbar-width:thin}
+.pick span{flex:none;align-self:center;font-size:13.5px;color:var(--mut);padding-left:6px}
+.pick button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:none;font-size:15px}
+.pick button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
+</style>
+<header class="w"><a class="home" href="./">← К тестам</a><h1 style="margin-top:4px">Рубец на матке: 3D-модель</h1><p class="mut">Крутите модель пальцем в любую сторону, двумя пальцами приближайте и наклоняйте.</p></header>
+<nav class="pick" id="pick" aria-label="Вариант рубца"></nav>
+
+<style>
+.lab{background:var(--stage);color:#eaf6f5}
+.lab .g{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#st{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;height:min(62vh,600px);min-height:360px;overflow:hidden}#st canvas{display:block;touch-action:none}
+#st .l{position:absolute;left:0;top:0;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:6px;background:#04252dcc;white-space:nowrap;pointer-events:none}
+#st .l.m{background:#ffd84a;color:#231c00;font-weight:600}
+#wait{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:20px}
+.us{background:#000;display:flex;flex-direction:column}.us canvas{width:100%;aspect-ratio:1;max-height:536px;object-fit:contain;display:block}
+.tb{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px}.tb button{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #4d7a82;background:none;color:#eaf6f5;font-size:14px}.tb button[aria-pressed=true]{background:#eaf6f5;color:#06303a;font-weight:600}
+.ct{max-width:1240px;margin:auto;padding:10px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 28px}
+.ct label{display:block;font-size:14.5px}.ct b{float:right;font-variant-numeric:tabular-nums}.ct input{width:100%;height:36px;accent-color:#ffd84a;margin:0}
+@media(max-width:820px){.lab .g{grid-template-columns:minmax(0,1fr)}#st{height:54vh}}
+</style>
+<section class="lab" aria-label="Модель и УЗ-срез">
+<div class="g"><div><div id="st"><div id="wait">Строю модель…</div></div>
+<div class="tb"><button id="vS">Вся матка</button><button id="vF">Спереди</button><button id="vZ">К рубцу</button><button id="vB" aria-pressed="false">Обратный вид</button><button id="cut" aria-pressed="true">Разрез</button></div></div>
+<div class="us"><canvas id="us" width="640" height="640" role="img" aria-label="Синтезированный учебный УЗ-срез"></canvas>
+<div class="tb"><button id="pS" aria-pressed="true">Сагиттально</button><button id="pT" aria-pressed="false">Поперечно</button><button id="mag" aria-pressed="false">Лупа</button><button id="cd" aria-pressed="false">ЦДК</button></div></div></div>
+<div class="ct"><label for="sx">Смещение среза от средней линии <b id="sxv"></b><input type="range" id="sx" step="1"></label>
+<label for="rm" id="rml"><span id="rmt">Остаточный миометрий</span> <b id="rmv"></b><input type="range" id="rm" step="0.1"></label></div>
+</section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:4px 20px;padding-block:18px 8px;margin:0}
+.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.nums dd{margin:0;font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.nums dt{font-size:14px;color:var(--mut)}.nums .bad dd{color:var(--hot)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px;padding-block:8px 36px}
+.info ul{margin:0;padding-left:20px}.info li{margin-bottom:6px}
+.pr{background:var(--soft);padding:14px 16px;border-radius:10px}.pr button{min-height:44px;border:1px solid var(--teal);background:none;color:var(--teal);border-radius:8px;padding:0 14px;font-weight:600}
+</style>
+<main><section class="w" aria-live="polite"><dl class="nums" id="nums"></dl><div class="info"><div><h2 id="tt"></h2><p id="ld"></p><h3>На что смотреть</h3><ul id="sg"></ul></div>
+<div><h3>Критерий и ограничение</h3><p id="cr"></p><div class="pr"><h3 style="margin-top:0">Фраза для протокола</h3><p id="pt"></p><button id="cp">Копировать</button></div></div></div></section>
+
+<style>
+.band{background:var(--soft);padding-block:36px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px}
+.bar{display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}.bar i{display:flex;align-items:center;min-height:32px;font-style:normal;font-weight:600}.bar i::before{content:"";height:32px;width:var(--v);background:var(--hot);margin-right:8px;flex:none}
+.steps{margin:0;padding:0;list-style:none}.steps li{padding:10px 0;border-top:1px solid var(--line)}.steps b{display:block}
+.src{padding-block:32px 48px}.src li{margin-bottom:8px;overflow-wrap:anywhere}.src a{color:var(--teal)}
+</style>
+<section class="band"><div class="w two"><div><h2>Чем тоньше нижний сегмент, тем чаще дефект</h2><p class="sm mut">Доля женщин с дефектом рубца по толщине нижнего сегмента в 36–38 недель, 642 пациентки (Lancet, 1996).</p>
+<div class="bar">&gt; 4,5 мм<i style="--v:0%">0 %</i></div><div class="bar">3,6–4,5 мм<i style="--v:9%">2 %</i></div><div class="bar">2,6–3,5 мм<i style="--v:47%">10 %</i></div><div class="bar">1,6–2,5 мм<i style="--v:75%">16 %</i></div>
+<p>Даже в самой тонкой группе дефекта не было у 84 %. Толщина показывает риск и сама по себе не доказывает несостоятельность.</p></div>
+<div><h2>Одно число не работает для обоих состояний</h2><ul class="steps"><li><b>Вне беременности измеряют остаточный миометрий</b>От верхушки ниши до серозы, без эндометрия, в самом тонком месте.</li><li><b>В I триместре решает положение плодного яйца</b>Относительно линии полости и линии серозы. Лучший срок первой оценки: 6–7 недель, трансвагинально.</li><li><b>В III триместре измеряют нижний сегмент</b>Полная толщина включает стенку мочевого пузыря. Толщину одного миометрия указывают отдельно и не смешивают с полной.</li><li><b>Источники расходятся</b>В исследовании Jastrow толщина в 34–38 недель помогала выбрать способ родов. Клинические рекомендации РФ 2024 не советуют измерять её до родов, если других признаков неполноценности рубца нет.</li></ul></div></div></section>
+<section class="w src"><h2>Источники</h2><ul class="sm">
+<li>Ниша, определение и измерения: Jordans и соавт., UOG 2019 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6590297">PMC6590297</a>); методика, UOG 2022 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9545192">PMC9545192</a>).</li>
+<li>Критерии большой ниши: обзор (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6440514">PMC6440514</a>).</li>
+<li>Беременность в рубце, 3 типа: Jordans и соавт., UOG 2022 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9322566">PMC9322566</a>).</li>
+<li>Толщина нижнего сегмента: Jastrow и соавт., AJOG 2016 (<a href="https://doi.org/10.1016/j.ajog.2016.06.018">doi 10.1016/j.ajog.2016.06.018</a>); Lancet 1996 (<a href="https://pubmed.ncbi.nlm.nih.gov/8569360/">PubMed 8569360</a>).</li>
+<li>Расхождение или врастание: Adu-Bredu и соавт., 2023 (<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10623124/">PMC10623124</a>).</li>
+<li>Клинические рекомендации РФ «Послеоперационный рубец на матке», 2024, ID 635 (<a href="https://pravo.ppt.ru/klinicheskie-rekomendatsii/302428">текст</a>).</li></ul>
+<p class="sm mut">Модель схематична, УЗ-картина синтезирована из неё и не является снимком пациентки. Для обучения врачей; решение принимают по полной клинической картине.</p></section></main>
+
+<!-- acad-gate -->
+<script src="engine/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="engine/account.js"></script>
+<script>
+// Академия УЗИ: страница доступна только вошедшему подтверждённому курсанту
+(function () { var A = window.AcadAccount;
+  if (!A || !A.gate) { document.body.style.visibility = "hidden"; return; }
+  A.gate().then(function (ok) { if (ok) document.documentElement.classList.remove("acad-locked"); }); })();
+</script>
+<script src="engine/vendor/three-0.160.0.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),ru=(v,d=1)=>v.toFixed(d).replace('.',','),hyp=Math.hypot,ex=Math.exp;
+const cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k/4};
+const ell=(x,y,z,a,b,c)=>{const k=hyp(x/a,y/b,z/c),g=hyp(x/a/a,y/b/b,z/c/c);return g<1e-6?-Math.min(a,b,c):k*(k-1)/g};
+const cap=(x,y,z,a,b,r)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],t=cl(((x-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz),0,1);return hyp(x-a[0]-dx*t,y-a[1]-dy*t,z-a[2]-dz*t)-r};
+const hs=(i,j,k)=>{let n=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(k,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const noise=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),w=s(z-k);
+ return mix(mix(mix(hs(i,j,k),hs(i+1,j,k),u),mix(hs(i,j+1,k),hs(i+1,j+1,k),u),v),mix(mix(hs(i,j,k+1),hs(i+1,j,k+1),u),mix(hs(i,j+1,k+1),hs(i+1,j+1,k+1),u),v),w)};
+
+/* ткани: [r,g,b,альфа на разрезе, эхогенность] */
+const T={out:[0,0,0,0,.62],ser:[236,170,160,255,.95],myo:[208,104,104,255,.3],scar:[250,222,196,255,.68],endo:[240,160,150,255,.62],fluid:[120,20,40,0,0],muc:[232,150,140,255,.5],bw:[226,178,150,255,.6],urine:[242,206,96,120,0],
+ memb:[255,236,170,255,.85],dec:[240,170,150,255,.75],amn:[90,170,200,0,.015],skull:[245,235,215,0,1],brain:[230,190,170,0,.22],body:[235,185,160,0,.42],plac:[150,42,66,255,.52],lac:[60,8,24,255,.02],
+ chor:[226,120,96,255,.85],gs:[90,170,200,0,0],emb:[245,205,185,0,.6],yolk:[250,225,150,0,.8],blood:[110,14,26,255,.2],abd:[0,0,0,0,.5],ut:[214,112,112,255,.4]};
+for(const k in T)T[k].k=k;
+
+const C=[
+{g:'Вне беременности',n:'Состоятельный рубец',m:'np',rmt:null,
+ l:'Передняя стенка перешейка непрерывна, контур серозы ровный. Рубец виден как тонкая линия через всю толщину миометрия.',
+ s:['Углубления со стороны полости нет или оно меньше 2 мм.','Толщина в зоне рубца близка к толщине соседнего миометрия.','Контур к мочевому пузырю ровный, без выпячивания.'],
+ c:'Ниша начинается с глубины 2 мм. Тонкая гипер- или гипоэхогенная линия без углубления дефектом не считается.',
+ p:m=>`В области перешейка по передней стенке визуализируется рубец после кесарева сечения. Толщина миометрия в зоне рубца ${m.r} мм, контуры ровные, ниша не определяется.`},
+{g:'Вне беременности',n:'Небольшая ниша',m:'np',rmt:6,L:8,W:11,
+ l:'Клиновидное углубление со стороны полости. Над верхушкой сохраняется достаточный слой миометрия.',
+ s:['Анэхогенный треугольник, основанием к каналу.','Длина и глубина измеряются в сагиттальной плоскости, ширина в поперечной.','Эндометрий и слизистая в измерения не входят.'],
+ c:'Глубина от 2 мм. Без жидкости в полости нишу легко недооценить, поэтому при подозрении предпочтительна соногистерография с физраствором или гелем.',
+ p:m=>`В области рубца на матке определяется простая ниша: длина ${m.l} мм, глубина ${m.d} мм, ширина ${m.w} мм. Остаточный миометрий ${m.r} мм, прилежащий миометрий ${m.a} мм.`},
+{g:'Вне беременности',n:'Большая ниша',m:'np',rmt:2.1,L:12,W:17,
+ l:'Ниша занимает большую часть передней стенки. Над верхушкой остаётся около 2 мм миометрия.',
+ s:['Верхушка почти доходит до серозы, но контур матки ещё не деформирован.','Самое тонкое место бывает не в срединной плоскости: просматривайте рубец от края до края.','Сопоставьте с жалобами: постменструальные кровомазания, боль, вторичное бесплодие.'],
+ c:'Большая ниша: остаточный миометрий ≤ 2,2 мм при ТВУЗИ или ≤ 2,5 мм при соногистерографии; в других работах глубина ≥ 50 % или ≥ 80 % толщины стенки. Единого порога нет.',
+ p:m=>`В области рубца на матке определяется большая простая ниша: длина ${m.l} мм, глубина ${m.d} мм, ширина ${m.w} мм. Остаточный миометрий ${m.r} мм (${m.q} % от прилежащего, ${m.a} мм).`},
+{g:'Вне беременности',n:'Ниша с ответвлениями',m:'np',rmt:5.5,L:10,W:15,br:1,
+ l:'От основной ниши к серозе отходят два узких хода. Самое тонкое место находится над ходом, а не над телом ниши.',
+ s:['Ответвление уже основной ниши и направлено к серозе.','Измерьте остаточный миометрий над самым глубоким ходом.','Второй ход лежит латеральнее: сместите срез вправо или влево.'],
+ c:'Одно ответвление: простая ниша с ответвлением. Больше одного: сложная ниша. Измерение только над телом ниши завышает остаточный миометрий.',
+ p:m=>`В области рубца на матке определяется сложная ниша с двумя ответвлениями: длина ${m.l} мм, ширина ${m.w} мм. Минимальный остаточный миометрий над ответвлением ${m.r} мм, прилежащий миометрий ${m.a} мм.`},
+{g:'Вне беременности',n:'Несостоятельность',m:'np',rmt:.7,L:15,W:22,bu:2.2,
+ l:'Миометрия в рубце почти нет: полость отделяет от пузыря тонкая полоска с серозой. Контур матки выбухает.',
+ s:['Дефект на всю или почти на всю толщину стенки.','Выпячивание серозы в сторону мочевого пузыря.','Определите положение верхушки относительно пузырно-маточной складки: это нужно хирургу.'],
+ c:'РФ 2024: остаточный миометрий > 3 мм 0 баллов, 2–3 мм 1 балл, < 2 мм 2 балла. Баллы складывают с жалобами и объёмом ниши; при 5–6 баллах до беременности рассматривают метропластику.',
+ p:m=>`В области рубца на матке дефект почти на всю толщину передней стенки: длина ${m.l} мм, глубина ${m.d} мм, ширина ${m.w} мм. Остаточный миометрий ${m.r} мм, наружный контур выбухает. УЗ-признаки несостоятельности рубца на матке.`},
+{g:'I триместр',n:'В рубце, тип 1',m:'np',e:[2.2,5,10,10,4.6],rt:3,L:10,W:14,
+ l:'Плодное яйцо прикреплено в нише, но большей частью выступает в полость матки.',
+ s:['Полость в области дна пустая, плодное яйцо лежит низко спереди.','Большая часть яйца пересекает линию полости.','Трофобласт контактирует с нишей, кровоток вокруг яйца усилен.'],
+ c:'Низко расположенное яйцо без контакта с нишей относят к низкой имплантации. С увеличением срока тип может измениться.',
+ p:m=>`Плодное яйцо расположено в области рубца на матке, большей частью выступает в полость (тип 1). Остаточный миометрий между трофобластом и серозой ${m.r} мм. УЗ-признаки беременности в рубце.`},
+{g:'I триместр',n:'В рубце, тип 2',m:'np',e:[8.4,0,9,8.5,4],rt:1.6,L:8,W:12,
+ l:'Плодное яйцо погружено в миометрий рубца. Серозу оно не пересекает.',
+ s:['Полость матки и канал шейки пустые.','Между пузырём и трофобластом тонкий слой миометрия.','Яйцо не смещается при давлении датчиком.'],
+ c:'Оценивайте два ориентира: линию полости и линию серозы. Из размеров обязательны остаточный и прилежащий миометрий; длину и глубину ниши здесь не измеряют.',
+ p:m=>`Плодное яйцо расположено в толще миометрия в области рубца на матке, линию серозы не пересекает (тип 2). Остаточный миометрий ${m.r} мм. Полость матки и цервикальный канал свободны.`},
+{g:'I триместр',n:'В рубце, тип 3',m:'np',e:[15,-1,11,11,6.5],rt:.4,L:9,W:14,
+ l:'Плодное яйцо выходит за наружный контур матки к мочевому пузырю.',
+ s:['Контур матки выбухает, миометрий над яйцом не прослеживается.','Яйцо отделено от мочевого пузыря только серозой и его стенкой.','ЦДК: сосуды трофобласта вплотную к стенке пузыря.'],
+ c:'Тип 3: яйцо пересекает линию серозы. Находку сразу передают в экспертный центр: высок риск разрыва и кровотечения.',
+ p:m=>`Плодное яйцо расположено в области рубца на матке и выступает за наружный контур матки к мочевому пузырю (тип 3). Миометрий над плодным яйцом не более ${m.r} мм. Полость матки и цервикальный канал свободны.`},
+{g:'III триместр',n:'Нормальный сегмент',m:'lp',myo:3,
+ l:'Нижний сегмент растянут, но слои сохранены: стенка пузыря, миометрий, децидуальный слой с оболочками.',
+ s:['Гипоэхогенная полоска миометрия непрерывна.','Толщина меняется плавно, без ступеньки в зоне рубца.','Контур к пузырю ровный, в том числе при шевелениях плода.'],
+ c:'34–38 недель, полная толщина ≥ 2,5 мм: низкий риск в исследовании Jastrow. Наполнение пузыря и сокращение матки меняют результат, поэтому измеряйте несколько раз и берите наименьшее значение.',
+ p:m=>`Нижний маточный сегмент прослеживается на всём протяжении. Минимальная полная толщина ${m.f} мм, миометрий ${m.r} мм. Контуры ровные, выпячиваний нет.`},
+{g:'III триместр',n:'Истончение',m:'lp',myo:.5,
+ l:'В зоне рубца миометрий резко истончён, но ещё прослеживается. Стенка сохраняет форму.',
+ s:['Резкий переход от нормальной толщины к тонкой.','Полоска миометрия местами едва различима.','Локальная болезненность, кровянистые выделения или изменения КТГ важнее самой толщины.'],
+ c:'Полная толщина < 2,0 мм: высокий риск, 2,0–2,4 мм: промежуточный (Jastrow). Прогностическая точность умеренная: тонкий сегмент часто оказывается целым.',
+ p:m=>`В проекции рубца нижний маточный сегмент истончён: минимальная полная толщина ${m.f} мм, миометрий ${m.r} мм, непрерывность сохранена. Рекомендована оценка в сопоставлении с клиническими данными.`},
+{g:'III триместр',n:'Расхождение рубца',m:'lp',myo:0,win:1,bu:8,
+ l:'Миометрия в рубце нет: «окно» закрыто серозой и плодными оболочками. Сообщения с брюшной полостью нет.',
+ s:['Полоска миометрия обрывается с двух сторон дефекта.','Оболочки выбухают к мочевому пузырю.','Свободной жидкости в брюшной полости нет.'],
+ c:'Если под окном лежит плацента, картину принимают за врастание. За простое расхождение говорят однородная плацента, отсутствие лакун и мостовых сосудов.',
+ p:m=>`В проекции рубца миометрий не прослеживается на протяжении ${m.w} мм, определяется выпячивание плодных оболочек к мочевому пузырю. Свободной жидкости не выявлено. УЗ-признаки расхождения рубца на матке. Требуется срочная консультация акушера.`},
+{g:'III триместр',n:'Полный разрыв',m:'lp',myo:0,hole:1,bu:20,
+ l:'Дефект проходит через все слои, включая серозу. Плодный пузырь выходит за пределы матки, рядом скапливается кровь.',
+ s:['Стенка прервана на всю толщину.','Части плодного яйца вне контура матки.','Свободная жидкость или гематома рядом с маткой и в брюшной полости.'],
+ c:'Это клинический диагноз и экстренная ситуация. При боли, кровотечении, нарушении КТГ или нестабильной гемодинамике УЗИ не должно задерживать операцию.',
+ p:m=>`В проекции рубца дефект всех слоёв стенки матки протяжённостью ${m.w} мм, плодный пузырь выступает за контур матки, рядом неоднородная жидкость. УЗ-картина полного разрыва матки. Показан немедленный осмотр акушера-гинеколога.`},
+{g:'III триместр',n:'Врастание плаценты',m:'lp',myo:.2,pas:1,bu:9,
+ l:'Плацента перекрывает рубец и внутренний зев. Миометрий под ней исчезает, в ткани видны лакуны.',
+ s:['Нет гипоэхогенной зоны между плацентой и миометрием.','Множественные неровные лакуны с кровотоком.','ЦДК: мостовые сосуды от плаценты к стенке пузыря.'],
+ c:'Один признак диагноза не даёт, оценивают их сочетание. Выбухание и тонкий миометрий бывают и при расхождении рубца; лакуны и мостовые сосуды указывают на врастание.',
+ p:m=>`Плацента по передней стенке, перекрывает внутренний зев и область рубца. Ретроплацентарная гипоэхогенная зона не прослеживается, миометрий ${m.r} мм, множественные лакуны, мостовые сосуды к мочевому пузырю. Высокая вероятность врастания плаценты. Рекомендовано экспертное УЗИ.`}];
+
+/* ---------- геометрия, мм: x влево, y вверх, z вперёд; рубец в y=0 ---------- */
+let S,F,M,cutX=0;
+function build(s){
+ const f={};
+ if(s.m=='np'){
+  const rc=s.e?15:12.5,zb=.6,L=s.L||8,W=s.W||11,E=s.e;
+  const un=(y,z)=>{const a=-.55*ss(8,34,y),c=Math.cos(a),n=Math.sin(a),Y=y-8;return[8+Y*c-z*n,Y*n+z*c]};
+  const gs=E?(x,y,z)=>ell(x,y-E[1],z-E[0],E[2],E[3],E[4]):null;
+  f.outer=(x,y,z)=>{const[Y,Z]=un(y,z);const d=hyp(x*.9,Z)-rc+4,dy=Math.abs(Y+12)-16;let o=Math.min(Math.max(d,dy),0)+hyp(Math.max(d,0),Math.max(dy,0))-4;
+   o=smin(o,ell(x,Y-29,Z,27,25,21),9);if(s.bu)o-=s.bu*ex(-(x*x/110+Y*Y/60))*ss(4,10,Z);if(gs)o=smin(o,gs(x,y,z)-2.5-s.rt,2);return o};
+  const zo=(x,y)=>{let a=0,b=40;for(let i=0;i<30;i++){const m=(a+b)/2;f.outer(x,y,m)<0?a=m:b=m}return a};
+  const cav=(x,Y,Z)=>{const a=Math.abs(Z)-zb,b=Math.abs(x)-(Y<4?3.5:3.5+(Y-4)*.26),c=Math.max(Y-42,-33-Y);return Math.min(Math.max(a,b,c),0)+hyp(Math.max(a,0),Math.max(b,0),Math.max(c,0))};
+  const top=zo(0,0),D=s.rmt!=null?top-s.rmt-zb:gs?5:0;
+  const br=s.br?[[[0,-1.5,5],[0,-2.5,top-1.9]],[[5,1,4],[7.5,2.5,9.4]]]:[];
+  const nic=(x,y,z)=>{if(!D)return 9;let d=Math.max(z-zb-D*(1-Math.pow(Math.abs(2*y/L),1.4)-4*x*x/W/W),-z-.4)*.55;for(const b of br)d=Math.min(d,cap(x,y,z,b[0],b[1],.95-(z>7?.3:0)));return d};
+  f.lumen=(x,y,z)=>{const[Y,Z]=un(y,z);return Math.min(cav(x,Y,Z),nic(x,y,z))};
+  f.blad=(x,y,z)=>Math.max(ell(x,y-4,z-30,24,16,12.5),1.2-f.outer(x,y,z));
+  if(gs){f.gs=gs;f.emb=(x,y,z)=>cap(x,y-E[1],z-E[0],[-1,-5,-1.2],[2,-1,-1.2],1.5);f.yolk=(x,y,z)=>hyp(x+1,y-E[1]-4,z-E[0])-1.9}
+  f.t=(x,y,z)=>{
+   if(gs){const g=gs(x,y,z);if(g<0){if(f.emb(x,y,z)<0)return T.emb;const q=f.yolk(x,y,z);return q<0&&q>-.7?T.yolk:T.gs}if(g<2.5&&f.outer(x,y,z)<0)return T.chor}
+   const o=f.outer(x,y,z);
+   if(o>=0){const b=f.blad(x,y,z);return b<-1.6?T.urine:b<0?T.bw:T.out}
+   const[Y,Z]=un(y,z),c=cav(x,Y,Z),n=nic(x,y,z);if(c<0||n<0)return T.fluid;
+   if(o>-.45)return T.ser;if(c<3.6*ss(6,16,Y))return T.endo;if(c<1&&Y<6)return T.muc;
+   if(z>zb&&Math.abs(x)<15&&(Math.abs(y+.15*z+noise(x*.3,y*.2,z*.5))<1.1||n<.75))return T.scar;return T.myo};
+  f.flow=(x,y,z)=>{if(gs){const g=gs(x,y,z);return g>.6&&g<4.4&&noise(x*.55,y*.55,z*.55)>.56}return f.t(x,y,z)==T.myo&&noise(x*.4+9,y*.3,z*.4)>.8};
+  /* измерения */
+  let r=99,at=[0,0];for(let x=-9;x<=9;x+=.5)for(let y=-(L/2);y<=L/2;y+=.25){let z0=zb;if(gs){if(gs(x,y,E[0])>0)continue;let a=E[0],b=40;for(let i=0;i<24;i++){const m=(a+b)/2;gs(x,y,m)<2.5?a=m:b=m}z0=a}
+   else if(D){let a=0,b=30;while(a<b&&f.lumen(x,y,a)<0)a+=.05;z0=a}
+   const t=zo(x,y)-z0;if(t<r-.02){r=t;at=[x,y,z0,z0+t]}}
+  if(!D&&!gs){r=top-zb;at=[0,0,zb,top]}
+  const ya=(gs?E[3]+3:L/2)+1.5,za=zo(0,ya),am=za-zb;
+  f.meas={r:Math.max(r,0),a:am,d:D,l:L,w:W,cal:[[[at[0],at[1],at[2]],[at[0],at[1],at[3]],'ОМТ']],pinS:[0,0,top]};
+  if(D)f.meas.cal.push([[0,ya,zb],[0,ya,za],'ПМТ']);
+  if(D&&!gs)f.meas.cal.push([[0,-L/2,zb-1.6],[0,L/2,zb-1.6],'Длина']);
+  f.box={o:[[-33,33],[-34,62],[-27,40],1.5],l:[[-17,17],[-35,56],[-6,34],.95],b:[[-28,28],[-16,25],[9,47],1.6]};
+  f.sec={y:[-36,62],z:[-28,46]};f.lim=[-22,22];
+  f.pins=[['Рубец',[0,0,top]],['Мочевой пузырь',[0,3,38]],['Тело матки',[0,44,2]],['Шейка',[0,-25,-8]]];if(gs)f.pins.push(['Плодное яйцо',[0,E[1]-3,E[0]-E[4]-9]]);
+ }else{
+  const zs=85*Math.sqrt(1-(90/135)**2),oy=s.pas?34:0,bw=.9,dc=s.win||s.hole?.7:.5,hx=s.hole?22:19,hy=s.hole?9:12;
+  f.cav=(x,y,z)=>{let e=ell(x,y-90,z,100,135,85);if(s.bu&&z>20)e-=s.bu*ex(-((x/(s.pas?34:hx+4))**2+(y/(s.pas?20:hy+2))**2));return e};
+  const zone=(x,y,z)=>z<20?0:ex(-((x/46)**4+(y/(s.pas?24:15))**4));
+  const gap=(x,y,z)=>(s.win||s.hole)&&z>20?hyp(x/hx,y/hy)-1+.18*(noise(x*.25,y*.3,3)-.5):9;
+  const th=(x,y,z)=>{const g=gap(x,y,z),b=mix(mix(8,4.4,ss(-10,30,z)),9.5,ss(25,80,y));let t=mix(b,(s.win||s.hole?1.6:s.myo)+dc,zone(x,y,z));if(g<.25)t=mix(dc,t,ss(0,.25,g));return t};
+  f.wall=(x,y,z)=>f.cav(x,y,z)-th(x,y,z);
+  f.outer=(x,y,z)=>{const d=hyp(x,z)-17+5,dy=Math.abs(y+64)-19;return smin(f.wall(x,y,z),Math.min(Math.max(d,dy),0)+hyp(Math.max(d,0),Math.max(dy,0))-5,z>30?.01:14)};
+  f.fetus=(x,Y,z)=>{const y=Y-oy;let h=Math.min(ell(x,y-14,z,42,46,45),smin(ell(x,y-6,z+30,22,26,20),99,1));
+   let b=ell(x,y-104,z+8,40,56,37);for(const q of[-1,1]){const X=x*q;b=smin(b,cap(X,y,z,[18,146,0],[25,112,42],13),8);b=smin(b,cap(X,y,z,[25,112,44],[8,146,52],9),6);b=smin(b,cap(X,y,z,[8,146,52],[9,146,66],6),5);b=smin(b,cap(X,y,z,[36,72,-2],[41,94,30],8.5),8);b=smin(b,cap(X,y,z,[41,94,30],[14,76,46],7),6)}
+   return smin(h,b,10)};
+  f.head=(x,Y,z)=>ell(x,Y-oy-14,z,42,46,45);
+  const c0=s.pas?[0,-12,44,66,50,62]:[0,190,-62,78,72,72];
+  f.plac=(x,y,z)=>Math.max(f.cav(x,y,z)+.2,-(f.cav(x,y,z)+(s.pas?30:24)),ell(x-c0[0],y-c0[1],z-c0[2],c0[3],c0[4],c0[5]),5-f.fetus(x,y,z));
+  f.lac=(x,y,z)=>s.pas&&f.plac(x,y,z)<-2&&noise(x*.15+4+Math.sin(z*.21)*.5,y*.15+Math.sin(x*.17+z*.13)*.5,z*.18+Math.sin(y*.2)*.5)+.22*noise(x*.4,y*.4,z*.4)>.83;
+  const be=(x,y,z)=>ell(x,y+8,z-80,50,34,22);
+  f.blad=(x,y,z)=>Math.max(be(x,y,z),z-98,-f.outer(x,y,z)+(s.hole&&gap(x,y,z)<1.1?2:0));
+  f.blood=s.hole?(x,y,z)=>Math.max(ell(x,y-38,z-84,46,24,17),.4-f.outer(x,y,z),z-97,.3-f.blad(x,y,z)):null;
+  f.gap=gap;
+  f.t=(x,y,z)=>{const c=f.cav(x,y,z);
+   if(c<0){const q=f.fetus(x,y,z);if(q<0){const h=f.head(x,y,z);return h<0?(h>-3?T.skull:T.brain):T.body}if(f.plac(x,y,z)<0)return f.lac(x,y,z)?T.lac:T.plac;return T.amn}
+   if(f.outer(x,y,z)<0){const w=f.wall(x,y,z);if(w<0){if(gap(x,y,z)<.08)return T.memb;if(c<dc)return s.pas&&z>20?T.plac:T.dec;if(z>20&&Math.abs(y+.3*(z-zs))<1.3&&Math.abs(x)<48)return T.scar;return T.myo}
+    if(hyp(x,z)<1.2)return T.fluid;return hyp(x,z)<4?T.muc:T.myo}
+   const b=f.blad(x,y,z);if(b<-bw)return T.urine;if(b<0)return T.bw;if(f.blood&&f.blood(x,y,z)<0)return T.blood;return z>98?T.abd:T.out};
+  f.flow=(x,y,z)=>{if(s.pas){if(f.lac(x,y,z))return 1;const o=f.outer(x,y,z);if(z>30&&o>-3&&o<2.5&&Math.abs(y)<28&&noise(x*.3,y*.3,z*.3)>.5)return 1}const t=f.t(x,y,z);return t==T.myo&&noise(x*.25,y*.25,z*.25)>.8||t==T.plac&&noise(x*.35,y*.35,z*.35)>.8};
+  /* измерение по нормали к стенке */
+  let best=null;for(let y=-6;y<=9;y+=1){let a=0,b=110;for(let i=0;i<40;i++){const m=(a+b)/2;f.cav(0,y,m)<0?a=m:b=m}
+   const e=.4,ny=f.cav(0,y+e,a)-f.cav(0,y-e,a),nz=f.cav(0,y,a+e)-f.cav(0,y,a-e),k=hyp(ny,nz);let my=0,t=0;for(;t<16;t+=.04){const q=f.t(0,y+ny/k*t,a+nz/k*t);if(q==T.myo||q==T.scar)my+=.04;if(t>.3&&(q==T.urine||q==T.out||q==T.blood||q==T.abd))break}
+   if(!best||t<best.f-.03||(s.win||s.hole)&&y==0)best={f:t,r:my,y,z:a,ny:ny/k,nz:nz/k};if((s.win||s.hole)&&y==0)break}
+  f.meas={r:best.r,f:best.f,w:s.win||s.hole?2*hx:0,cal:s.hole?[]:[[[0,best.y,best.z],[0,best.y+best.ny*best.f,best.z+best.nz*best.f],'НМС']],pinS:[0,0,zs]};
+  f.box={o:[[-117,117],[-92,240],[-99,100],5],l:[[-108,108],[-50,232],[-92,100],5],b:[[-56,56],[-48,32],[45,102],3]};
+  f.sec={y:[-94,242],z:[-102,106]};f.lim=[-60,60];
+  f.pins=[['Рубец',[0,0,zs+(s.bu||0)+4]],['Мочевой пузырь',[0,-28,90]],['Шейка',[0,-74,-8]],['Плацента',s.pas?[0,-28,34]:[0,196,-60]]];
+ }
+ return f}
+
+/* ---------- поверхность из поля (surface nets) ---------- */
+function net(fn,[X,Y,Z,h],col,drop){
+ const nx=Math.ceil((X[1]-X[0])/h)+1,ny=Math.ceil((Y[1]-Y[0])/h)+1,nz=Math.ceil((Z[1]-Z[0])/h)+1,v=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+ for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)v[id(i,j,k)]=fn(X[0]+i*h,Y[0]+j*h,Z[0]+k*h)||1e-6;
+ const map=new Int32Array(nx*ny*nz).fill(-1),P=[],I=[],K=[],E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],c=new Float32Array(8);
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){let m=0;for(let q=0;q<8;q++){c[q]=v[id(i+(q&1),j+(q>>1&1),k+(q>>2))];if(c[q]<0)m|=1<<q}if(!m||m==255)continue;
+  let x=0,y=0,z=0,n=0;for(const[a,b]of E)if(c[a]<0!=c[b]<0){const t=c[a]/(c[a]-c[b]);x+=(a&1)+((b&1)-(a&1))*t;y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;z+=(a>>2)+((b>>2)-(a>>2))*t;n++}
+  map[id(i,j,k)]=P.length/3;const p=[X[0]+(i+x/n)*h,Y[0]+(j+y/n)*h,Z[0]+(k+z/n)*h];P.push(...p);if(col)K.push(...col(...p))}
+ const quad=(a,b,c2,d,fl)=>{if(a<0||b<0||c2<0||d<0)return;if(drop&&drop(P[a*3],P[a*3+1],P[a*3+2]))return;fl?I.push(a,b,c2,a,c2,d):I.push(a,c2,b,a,d,c2)};
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const s=v[id(i,j,k)]<0;
+  if(s!=v[id(i+1,j,k)]<0)quad(map[id(i,j-1,k-1)],map[id(i,j,k-1)],map[id(i,j,k)],map[id(i,j-1,k)],s);
+  if(s!=v[id(i,j+1,k)]<0)quad(map[id(i-1,j,k-1)],map[id(i-1,j,k)],map[id(i,j,k)],map[id(i,j,k-1)],s);
+  if(s!=v[id(i,j,k+1)]<0)quad(map[id(i-1,j-1,k)],map[id(i,j-1,k)],map[id(i,j,k)],map[id(i-1,j,k)],s)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();return g}
+
+/* ---------- сцена ---------- */
+/* свободное вращение без упора в полюса: палец или мышь крутят, два пальца меняют масштаб и наклон, есть инерция */
+function spin(cam,el){
+ const o={target:new THREE.Vector3(),up:new THREE.Vector3(0,0,1),minDistance:1,maxDistance:9e3},P=new Map(),V=THREE.Vector3,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let vx=0,vy=0,last=0,id=0;
+ const turn=(ax,a)=>{const q=new THREE.Quaternion().setFromAxisAngle(ax,a);cam.position.sub(o.target).applyQuaternion(q).add(o.target);cam.quaternion.premultiply(q);cam.updateMatrixWorld()};
+ const rot=(dx,dy)=>{const k=Math.PI*1.15/Math.min(el.clientWidth,el.clientHeight);turn(new V(0,1,0).applyQuaternion(cam.quaternion),-dx*k);turn(new V(1,0,0).applyQuaternion(cam.quaternion),-dy*k);draw()};
+ const roll=a=>turn(new V(0,0,1).applyQuaternion(cam.quaternion),a);
+ const zoom=f=>{const d=cam.position.clone().sub(o.target);d.setLength(cl(d.length()*f,o.minDistance,o.maxDistance));cam.position.copy(o.target).add(d);draw()};
+ const stop=()=>{cancelAnimationFrame(id);id=0;vx=vy=0;if(o.end)o.end()};
+ o.update=()=>{stop();cam.up.copy(o.up);cam.lookAt(o.target);cam.updateMatrixWorld()};
+ const glide=()=>{vx*=.94;vy*=.94;if(hyp(vx,vy)<.15){id=0;return}rot(vx,vy);id=requestAnimationFrame(glide)};
+ /* поворот на 180° вокруг вертикали; mid вызывается на середине, когда меняется сторона разреза */
+ o.flip=mid=>{stop();const Y=new V(0,1,0);if(calm){turn(Y,Math.PI);mid();return draw()}let t0=0,a=0,m=0;const f=t=>{t0=t0||t;const u=cl((t-t0)/650,0,1),n=Math.PI*ss(0,1,u);turn(Y,n-a);a=n;if(!m&&u>=.5){m=1;mid()}draw();id=u<1?requestAnimationFrame(f):0;if(u>=1)o.end=null};o.end=()=>{turn(Y,Math.PI-a);if(!m){m=1;mid()}o.end=null;draw()};id=requestAnimationFrame(f)};
+ el.style.cursor='grab';
+ /* иначе браузер начинает выделять текст или тащить картинку и обрывает вращение */
+ for(const t of['mousedown','dragstart','selectstart'])el.addEventListener(t,e=>e.preventDefault());
+ el.addEventListener('pointerdown',e=>{stop();if(e.isPrimary)P.clear();const w=getSelection();if(w&&w.rangeCount)w.removeAllRanges();try{el.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,[e.clientX,e.clientY]);el.style.cursor='grabbing'});
+ window.addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a)return;if(e.pointerType=='mouse'&&!e.buttons)return up(e);const n=[e.clientX,e.clientY];
+  if(P.size==1){const dx=n[0]-a[0],dy=n[1]-a[1];vx=dx;vy=dy;last=e.timeStamp;rot(dx,dy)}
+  else if(P.size==2){const b=[...P].find(q=>q[0]!=e.pointerId)[1],l=q=>Math.max(hyp(q[0]-b[0],q[1]-b[1]),8),g=q=>Math.atan2(q[1]-b[1],q[0]-b[0]);let t=g(n)-g(a);t=Math.atan2(Math.sin(t),Math.cos(t));roll(t);zoom(l(a)/l(n));vx=vy=0}
+  P.set(e.pointerId,n)});
+ const up=e=>{if(!P.delete(e.pointerId))return;if(!P.size){el.style.cursor='grab';if(!calm&&e.type=='pointerup'&&e.timeStamp-last<60&&hyp(vx,vy)>1)id=requestAnimationFrame(glide)}else vx=vy=0};
+ window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{e.preventDefault();stop();zoom(Math.exp(cl(e.deltaY,-120,120)*.0015))},{passive:false});
+ return o}
+const st=$('st');let R,sc,cam,ob,grp,capM,line,cutOn=true,plane,ok=false,lbs=[],bl,side=-1,/* основной вид: пузырь справа */vs=[];
+try{
+ THREE.ColorManagement.enabled=false;/* цвета переводим сами */
+ R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;R.outputColorSpace=THREE.SRGBColorSpace;R.useLegacyLights=true;st.prepend(R.domElement);
+ sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,1,4000);sc.add(cam);const hl=new THREE.HemisphereLight(0xffffff,0x9a7078,.75);hl.position.set(0,0,1);sc.add(hl);const d=new THREE.DirectionalLight(0xfff2e6,.75);d.position.set(-.5,.8,.6);cam.add(d);
+ ob=spin(cam,R.domElement);plane=new THREE.Plane(new THREE.Vector3(-1,0,0),0);ok=true;
+}catch(e){$('wait').textContent='3D не запустилось: браузер не дал доступ к WebGL. УЗ-срез и описание ниже работают.'}
+const lin=(r,g,b)=>[(r/255)**2.2,(g/255)**2.2,(b/255)**2.2];
+function mesh(g,o,clip=1){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial(Object.assign({roughness:.5,side:THREE.DoubleSide,clippingPlanes:clip?[plane]:[]},o)));if(o.color){m.material.color.convertSRGBToLinear()}grp.add(m);return m}
+function tube(pts,r,c){mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),40,r,8),{color:new THREE.Color(c)},0);if(S.m=='np')vs.push(grp.children[grp.children.length-1])}
+function make3d(){
+ if(!ok)return;if(grp){sc.remove(grp);grp.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose())})}
+ grp=new THREE.Group();sc.add(grp);vs=[];const np=S.m=='np',b=F.box;
+ const base=lin(214,108,110),sca=lin(252,226,200),mem=lin(250,214,140),red=lin(120,10,24),serosa=(x,y,z)=>{
+  const w=np?15:47,front=z>(np?6:25),q=front?ex(-((y/(np?1.6:3.2))**2))*ss(w,w-(np?4:8),Math.abs(x)):0;let c=base.map((v,i)=>mix(v,sca[i],q*.9));
+  if(!np&&front){const g=F.gap(x,y,z);if(S.win)c=c.map((v,i)=>mix(mem[i],v,ss(-.1,.25,g)));if(S.hole)c=c.map((v,i)=>mix(red[i],v,ss(.1,.8,g)))}
+  if(np&&S.bu&&front)c=c.map((v,i)=>mix(v,mem[i],.8*ex(-(x*x/60+y*y/28))));const k=.93+.14*noise(x*(np?.25:.08),y*(np?.25:.08),z*(np?.25:.08));return c.map(v=>v*k)};
+ const drop=S.hole?(x,y,z)=>F.gap(x,y,z)<.12&&z>30:null;
+ mesh(net(F.outer,b.o,serosa,drop),{vertexColors:true});
+ mesh(net(np?F.lumen:F.cav,b.l,null,drop),{color:new THREE.Color(np?'#9e2f45':'#d98a86'),roughness:.35});
+ bl=mesh(net(F.blad,b.b),{color:new THREE.Color('#f0cf74'),transparent:true,opacity:.5,depthWrite:false});
+ if(np&&F.gs){const e=S.e,B=(q)=>[[-q-e[2],q+e[2]],[e[1]-e[3]-q,e[1]+e[3]+q],[e[0]-e[4]-q,e[0]+e[4]+q],.8];mesh(net((x,y,z)=>F.gs(x,y,z)-.2,B(2)),{color:new THREE.Color('#9fdbe8'),transparent:true,opacity:.42,depthWrite:false},0);mesh(net(F.emb,[[-4,5],[e[1]-8,e[1]+3],[e[0]-4,e[0]+2],.45]),{color:new THREE.Color('#ffd9c2')},0);mesh(net(F.yolk,[[-4,3],[e[1]+1,e[1]+8],[e[0]-3,e[0]+3],.5]),{color:new THREE.Color('#ffe28a')},0);
+  for(let i=0;i<5;i++){const p=[],a=i*1.3;for(let t=0;t<=8;t++){const u=t/8*2.2+a,l=Math.cos(i*2.1)*.8;p.push([-Math.abs(Math.cos(u))*(e[2]+2.8)*Math.cos(l),e[1]+Math.sin(u)*(e[3]+2.8)*Math.cos(l),e[0]+Math.sin(l+.5*Math.sin(u*3))*(e[4]+2.6)])}tube(p,.42,i%2?'#e0263c':'#3a63d8')}}
+ if(!np){mesh(net(F.fetus,[[-62,62],[-40,206],[-62,82],4.2]),{color:new THREE.Color('#f3c3a6'),roughness:.6},0);
+  mesh(net(F.plac,S.pas?[[-72,72],[-66,44],[-22,86],4]:[[-84,84],[112,232],[-94,14],5]),{color:new THREE.Color('#8e2440'),roughness:.8});
+  if(F.blood)mesh(net(F.blood,[[-50,50],[8,66],[62,100],3]),{color:new THREE.Color('#7a0f1c'),roughness:.3});
+  if(S.hole)mesh(net((x,y,z)=>Math.max(F.cav(x,y,z)-.3,63-z),[[-28,28],[-16,16],[60,96],1.6]),{color:new THREE.Color('#a9dcea'),transparent:true,opacity:.5,depthWrite:false},0);
+  if(S.pas)for(let i=0;i<7;i++){const x=-30+i*9.5,p=[];for(let t=0;t<=8;t++){const y=-24+t*5.4+Math.sin(i*2+t)*3,xx=x+Math.sin(t*1.4+i)*5;let a=20,q=110;for(let n=0;n<24;n++){const m=(a+q)/2;F.outer(xx,y,m)<0?a=m:q=m}p.push([xx,y,a+.8])}tube(p,1.15,i%2?'#e0263c':'#3a63d8')}}
+ const g=new THREE.PlaneGeometry(1,1);capM=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,alphaTest:.05,side:THREE.DoubleSide}));capM.rotation.y=Math.PI/2;const s=F.sec;capM.scale.set(s.z[1]-s.z[0],s.y[1]-s.y[0],1);grp.add(capM);
+ lbs.forEach(l=>l.e.remove());lbs=F.pins.map(([t,p])=>({p,t}));for(const c of F.meas.cal){if(c[2]=='Длина')continue;const v=hyp(c[0][1]-c[1][1],c[0][2]-c[1][2]);lbs.push({p:c[1],t:c[2]+' '+ru(v)+' мм',m:1,c})}
+ lbs.forEach(l=>{l.e=document.createElement('div');l.e.className='l'+(l.m?' m':'');l.e.textContent=l.t;st.append(l.e)});
+ const pt=[];F.meas.cal.forEach(c=>pt.push(...c[0],...c[1]));const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pt,3));line=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffe04a,depthTest:false}));grp.add(line)}
+function capTex(){
+ if(!ok)return;plane.normal.x=-side;plane.constant=cutOn?side*cutX:999;vs.forEach(m=>m.scale.x=side);capM.visible=cutOn;bl.material.opacity=cutOn?.5:.22;line.visible=cutOn&&cutX==0;line.position.x=.3*side;
+ if(cutOn){const s=F.sec,w=420,h=Math.round(w*(s.y[1]-s.y[0])/(s.z[1]-s.z[0])),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+  for(let j=0,o=0;j<h;j++)for(let i=0;i<w;i++,o+=4){const z=s.z[1]-(i+.5)/w*(s.z[1]-s.z[0]),y=s.y[1]-(j+.5)/h*(s.y[1]-s.y[0]),t=F.t(cutX,y,z),n=t[3]==255?.94+.12*hs(i>>1,j>>1,1):1;d[o]=t[3]?t[0]*n:200;d[o+1]=t[3]?t[1]*n:100;d[o+2]=t[3]?t[2]*n:100;d[o+3]=t[3]}
+  x.putImageData(im,0,0);const q=new THREE.CanvasTexture(c);q.generateMipmaps=false;q.minFilter=THREE.LinearFilter;q.colorSpace=THREE.SRGBColorSpace;if(capM.material.map)capM.material.map.dispose();capM.material.map=q;capM.material.needsUpdate=true;
+  capM.position.set(cutX,(s.y[0]+s.y[1])/2,(s.z[0]+s.z[1])/2)}
+ draw()}
+let raf=0;function draw(){if(!ok||raf)return;raf=requestAnimationFrame(()=>{raf=0;const w=st.clientWidth,h=st.clientHeight,face=(cam.position.x-cutX)*side>0;line.visible=cutOn&&cutX==0&&face;R.render(sc,cam);const v=new THREE.Vector3(),used=[];
+ for(const l of [...lbs].sort((a,b)=>(b.m||0)-(a.m||0))){v.set(cutOn?cutX+.3*side:l.p[0],l.p[1],l.p[2]).project(cam);let x=(v.x+1)/2*w,y=(1-v.y)/2*h;const sc1=l.t=='Рубец',cz=cutOn&&cutX==0;const show=!(sc1&&(cz&&!S.hole||!cutOn&&cam.position.z<0))&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1&&(!l.m||cutOn&&cutX==0&&face);l.e.style.display=show?'':'none';if(!show)continue;const W=l.e.offsetWidth,H=22;const top=l.m||sc1,dn=cutOn&&side>0;x=cl(x-(top?W*.5:W/2),4,w-W-4);y=cl(top?(dn?y+16:y-38):y-11,4,h-H-4);for(let n=0;n<8&&used.some(u=>x<u[0]+u[2]&&x+W>u[0]&&Math.abs(y-u[1])<H+2);n++)y+=(top&&!dn?-1:1)*(H+3);used.push([x,y,W]);l.e.style.transform=`translate(${x|0}px,${y|0}px)`}})}
+/* основная ориентация: дно слева, шейка справа, мочевой пузырь сверху */
+function view(k){if(!ok)return;const np=S.m=='np',f=k=='f';let t,W,H,dir=f?[.1,.08,1]:[-1,.14,.26];
+ if(k=='z'){const p=F.meas.pinS;t=[0,p[1],p[2]-(np?4:2)];W=np?62:124;H=np?46:92}
+ else if(np){t=f?[0,12,6]:[0,12,12];W=122;H=f?70:88}
+ else if(k=='s'){t=[0,72,4];W=372;H=236}else{t=[0,14,f?22:36];W=226;H=f?200:176}
+ const n=hyp(...dir),d=Math.max(H/2,W/2/cam.aspect)/Math.tan(cam.fov*Math.PI/360);
+ f?ob.up.set(1,0,0):ob.up.set(0,0,1);ob.target.set(...t);cam.position.set(t[0]+dir[0]/n*d,t[1]+dir[1]/n*d,t[2]+dir[2]/n*d);ob.minDistance=np?40:90;ob.maxDistance=np?520:1700;ob.update();draw()}
+function size(){if(!ok)return;const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+const ro=new ResizeObserver(size);ro.observe(st);
+
+/* ---------- УЗ-срез ---------- */
+const us=$('us'),ux=us.getContext('2d');let tr=false,mag=false,cdk=false;
+function scan(){
+ const np=S.m=='np',N=us.width,B=320,Q=560,vt=tr;let O,dir,rt,r0,half,dep;/* O=[x,y,z] центр кривизны */
+ if(np&&!vt){/* датчик в переднем своде: сверху, дно слева, шейка справа */const a=.15;O=[cutX,-20,43];dir=[0,Math.sin(a),-Math.cos(a)];rt=[0,-Math.cos(a),-Math.sin(a)];r0=9;half=1.2;dep=90}
+ else if(np){O=[0,0,56];dir=[0,0,-1];rt=[1,0,0];r0=10;half=.72;dep=66}
+ else{O=vt?[0,0,150]:[cutX,-4,150];dir=[0,0,-1];rt=vt?[1,0,0]:[0,-1,0];r0=38;half=.6;dep=84}
+ const amp=new Float32Array(B*Q),fl=cdk?new Uint8Array(B*Q):null;
+ for(let b=0;b<B;b++){const a=-half+2*half*b/(B-1),ca=Math.cos(a),sa=Math.sin(a),dx=dir[0]*ca+rt[0]*sa,dy=dir[1]*ca+rt[1]*sa,dz=dir[2]*ca+rt[2]*sa;let gain=1,pr=null;
+  for(let q=0;q<Q;q++){const r=r0+dep*q/Q,x=O[0]+dx*r,y=O[1]+dy*r,z=O[2]+dz*r,t=F.t(x,y,z);
+   const sp=Math.sqrt(-2*Math.log(1e-4+.9999*hs(b,q>>1,7)))*.5+.35*hs(b>>1,q,3);let v=t[4]*(.32+sp)*(t==T.out||t==T.abd?.45+1.1*noise(x*.22,y*.22,z*.22):.8+.4*noise(x*.35,y*.35,z*.35))*gain;
+   if(t==T.fluid||t==T.urine||t==T.gs||t==T.amn){gain=Math.min(gain*1.0012,1.5);v+=.02*hs(b,q,1)}else if(t==T.skull)gain*=.985;else gain*=.99955;
+   if(pr&&pr!=t){const e=Math.abs(pr[4]-t[4]);v+=e*.55*gain;if(q)amp[b*Q+q-1]+=e*.3*gain}pr=t;amp[b*Q+q]=v;if(fl&&F.flow(x,y,z))fl[b*Q+q]=1}}
+ const cx=N/2,k0=np&&!vt?N/118:N*.94/(r0*(1-Math.cos(half))+dep),px=mag?k0*2.3:k0,p=F.meas.pinS,pa=(p[0]-O[0])*dir[0]+(p[1]-O[1])*dir[1]+(p[2]-O[2])*dir[2],pb=(p[0]-O[0])*rt[0]+(p[1]-O[1])*rt[1]+(p[2]-O[2])*rt[2];
+ const u0=mag?pb-N/2/px:-cx/px,v0=mag?pa-N/2/px:r0*Math.cos(half)-N*.02/px;
+ const im=ux.createImageData(N,N),d=im.data;
+ for(let j=0,o=0;j<N;j++)for(let i=0;i<N;i++,o+=4){const u=u0+i/px,v=v0+j/px,r=hyp(u,v),a=Math.atan2(u,v),fb=(a+half)/(2*half)*(B-1),fq=(r-r0)/dep*Q;d[o+3]=255;if(fb<0||fb>B-2||fq<0||fq>Q-2)continue;
+  const b=fb|0,q=fq|0,s=fb-b,t=fq-q,w=mix(mix(amp[b*Q+q],amp[b*Q+Q+q],s),mix(amp[b*Q+q+1],amp[b*Q+Q+q+1],s),t),g=255*Math.pow(cl(w,0,1),.72);d[o]=g;d[o+1]=g;d[o+2]=g*1.02;
+  if(fl&&fl[b*Q+q]){const m=Math.sin(u*.9+v*.4)>-.2,l=.6+.4*hs(b>>2,q>>3,5);d[o]=m?240*l:20;d[o+1]=m?70*l*l:90*l;d[o+2]=m?20:250*l}}
+ ux.putImageData(im,0,0);
+ const pj=c=>{const D=[c[0]-O[0],c[1]-O[1],c[2]-O[2]];return[((D[0]*rt[0]+D[1]*rt[1]+D[2]*rt[2])-u0)*px,((D[0]*dir[0]+D[1]*dir[1]+D[2]*dir[2])-v0)*px]};
+ ux.font='600 23px "Golos Text",sans-serif';ux.textBaseline='middle';ux.lineWidth=2.5;
+ const lab=(t,x,y,c)=>{const w=ux.measureText(t).width;x=cl(x,8,N-w-8);y=cl(y,20,N-20);ux.fillStyle='#000b';ux.fillRect(x-5,y-15,w+10,30);ux.fillStyle=c;ux.fillText(t,x,y)};
+ const cal=(c,t,ox,oy)=>{const A=pj(c[0]),Z=pj(c[1]);ux.strokeStyle='#ffe04a';ux.setLineDash([5,5]);ux.beginPath();ux.moveTo(...A);ux.lineTo(...Z);ux.stroke();ux.setLineDash([]);for(const q of[A,Z]){ux.beginPath();ux.moveTo(q[0]-7,q[1]);ux.lineTo(q[0]+7,q[1]);ux.moveTo(q[0],q[1]-7);ux.lineTo(q[0],q[1]+7);ux.stroke()}lab(t,(A[0]+Z[0])/2+ox,(A[1]+Z[1])/2+oy,'#ffe04a')};
+ if(!vt&&cutX==0)F.meas.cal.forEach((c,i)=>{const v=hyp(c[0][1]-c[1][1],c[0][2]-c[1][2],c[0][0]-c[1][0]);np?cal(c,c[2]+' '+ru(v),i==0?14:i==1?-172:-70,i==0?-40:i==1?4:34):cal(c,c[2]+' '+ru(v),26,-30)});
+ if(vt&&S.L&&!F.gs)cal([[-S.W/2,0,-2],[S.W/2,0,-2]],'Ширина '+ru(S.W),-60,34);
+ if(vt&&(S.win||S.hole))cal([[-F.meas.w/2,0,56],[F.meas.w/2,0,56]],'Дефект '+ru(F.meas.w,0),-60,34);
+ ux.font='500 21px "Golos Text",sans-serif';const wh='#cfe';if(!mag){lab(vt?'справа':np?'дно':'краниально',12,N-24,wh);const e=vt?'слева':np?'шейка':'каудально';lab(e,N-ux.measureText(e).width-14,N-24,wh)}
+ lab((np?(vt?'Уровень рубца':'ТВУЗИ'):'ТАУЗИ')+(cdk?', ЦДК':''),12,26,wh)}
+
+/* ---------- интерфейс ---------- */
+let cur=0;
+$('pick').innerHTML=C.map((c,i)=>(i&&C[i-1].g==c.g?'':`<span>${c.g}</span>`)+`<button data-i="${i}" id="c${i}">${c.n}</button>`).join('');
+function text(){const m=F.meas,o={r:ru(m.r),a:m.a&&ru(m.a),d:m.d&&ru(m.d),l:m.l,w:m.w,f:m.f&&ru(m.f),q:m.a&&Math.round(m.r/m.a*100)},np=S.m=='np';
+ const n=np?(S.rmt==null&&!S.e?[['Толщина в зоне рубца',o.r+' мм']]:[[S.e?'Миометрий над трофобластом':'Остаточный миометрий',o.r+' мм',m.r<=2.2],['Прилежащий миометрий',o.a+' мм'],['Доля остаточного',o.q+' %',m.r/m.a<.5]].concat(S.e?[]:[['Глубина ниши',o.d+' мм'],['Длина',o.l+' мм'],['Ширина',o.w+' мм']]))
+  :S.hole?[['Дефект всех слоёв',o.w+' мм',1],['Миометрий в рубце','нет',1]]:[[S.pas?'Стенка у пузыря':'Полная толщина сегмента',o.f+' мм',m.f<2],['Миометрий',m.r<.1?'нет':o.r+' мм',m.r<1]].concat(S.win?[['Протяжённость окна',o.w+' мм',1]]:[]);
+ $('nums').innerHTML=n.map(q=>`<div${q[2]?' class="bad"':''}><dd>${q[1]}</dd><dt>${q[0]}</dt></div>`).join('');
+ $('tt').textContent=(S.e?'Беременность ':'')+(S.e?S.n.toLowerCase():S.n);$('ld').textContent=S.l;$('sg').innerHTML=S.s.map(x=>`<li>${x}</li>`).join('');$('cr').textContent=S.c;$('pt').textContent=S.p(o)}
+function lbl(){$('sxv').textContent=cutX?Math.abs(cutX)+' мм '+(cutX>0?'влево':'вправо'):'0 мм';const v=S.m=='np'?S.rmt:S.myo;$('rmv').textContent=v==null?'':ru(+v)+' мм'}
+function tune(){return S.m=='np'?S.rmt!=null&&!S.br:!S.win&&!S.hole&&!S.pas}
+function full(v){F=build(S);make3d();$('wait').hidden=ok;if(ok)$('wait').style.display='none';capTex();if(v)view(v);scan();text();lbl()}
+function go(i,v='s'){cur=i;S={...C[i]};if(ok&&ob.end)ob.end();side=-1;$('vB').setAttribute('aria-pressed',false);cutX=0;cutOn=true;$('cut').setAttribute('aria-pressed',true);document.querySelectorAll('#pick button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j));const q=S.m=='np';$('sx').min=q?-22:-60;$('sx').max=q?22:60;$('sx').value=0;
+ $('rml').style.display=tune()?'':'none';$('rmt').textContent=q?'Остаточный миометрий':'Миометрий в зоне рубца';$('rm').min=q?.3:.1;$('rm').max=q?9:5;$('rm').value=q?S.rmt:S.myo;full(v)}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);b.scrollIntoView({block:'nearest',inline:'center'})}};
+let tm;$('sx').oninput=e=>{cutX=+e.target.value;lbl();clearTimeout(tm);tm=setTimeout(()=>{capTex();scan()},40)};
+$('rm').oninput=e=>{const v=+e.target.value;S.m=='np'?S.rmt=v:S.myo=v;lbl();clearTimeout(tm);tm=setTimeout(()=>full(),120)};
+const bk=v=>{side=v;$('vB').setAttribute('aria-pressed',v>0)};$('vB').onclick=()=>{if(ok)ob.flip(()=>{bk(-side);capTex()})};
+const sec=(v,keep)=>{if(ok&&ob.end)ob.end();if(!keep)bk(-1);cutOn=v;$('cut').setAttribute('aria-pressed',v);capTex()};$('vS').onclick=()=>{sec(true);view('s')};$('vF').onclick=()=>{sec(false);view('f')};$('vZ').onclick=()=>{sec(true);view('z')};
+$('cut').onclick=()=>sec(!cutOn,1);
+const pl=v=>{tr=v;$('pS').setAttribute('aria-pressed',!v);$('pT').setAttribute('aria-pressed',v);scan()};$('pS').onclick=()=>pl(false);$('pT').onclick=()=>pl(true);
+$('mag').onclick=e=>{mag=!mag;e.target.setAttribute('aria-pressed',mag);scan()};$('cd').onclick=e=>{cdk=!cdk;e.target.setAttribute('aria-pressed',cdk);scan()};
+$('cp').onclick=async e=>{try{await navigator.clipboard.writeText($('pt').textContent);e.target.textContent='Скопировано'}catch(x){e.target.textContent='Выделите текст вручную'}setTimeout(()=>$('cp').textContent='Копировать',1800)};
+size();go(2);
+}
+</script>
+<script src="offline.js"></script>
+</body></html>
